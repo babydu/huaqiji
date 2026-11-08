@@ -1,8 +1,8 @@
 [
   {
     "id": "1",
-    "content": "初始化云服务 + 创建数据库表（cycles, daily_symptoms, user_settings）",
-    "status": "in_progress",
+    "content": "初始化云服务 + 创建数据库表",
+    "status": "completed",
     "priority": "high",
     "skills": [
       "meoo-cloud",
@@ -11,8 +11,8 @@
   },
   {
     "id": "2",
-    "content": "配置设计系统：更新 app.css 配色（珊瑚粉/奶油白主题）+ TabBar 图标生成",
-    "status": "pending",
+    "content": "配置设计系统 + TabBar 图标",
+    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -20,8 +20,8 @@
   },
   {
     "id": "3",
-    "content": "创建 API 层：cycles.ts, symptoms.ts, settings.ts",
-    "status": "pending",
+    "content": "创建 API 层",
+    "status": "completed",
     "priority": "high",
     "skills": [
       "supabase-data-access"
@@ -29,8 +29,8 @@
   },
   {
     "id": "4",
-    "content": "创建 Store 层：cycle-store, symptom-store, settings-store",
-    "status": "pending",
+    "content": "创建 Store 层 + 工具函数",
+    "status": "completed",
     "priority": "high",
     "skills": [
       "supabase-data-access"
@@ -38,8 +38,8 @@
   },
   {
     "id": "5",
-    "content": "创建共享组件：Calendar, CycleStatusCard, SymptomForm",
-    "status": "pending",
+    "content": "创建共享组件 + 首页 + 记录页 + 我的页面",
+    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -47,8 +47,8 @@
   },
   {
     "id": "6",
-    "content": "实现首页：日历视图 + 周期状态卡片 + 快捷操作",
-    "status": "pending",
+    "content": "实现子页面：症状记录、健康分析、知识科普、设置",
+    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -56,35 +56,8 @@
   },
   {
     "id": "7",
-    "content": "实现记录页：经期记录 + 今日症状卡片",
-    "status": "pending",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ]
-  },
-  {
-    "id": "8",
-    "content": "实现「我的」页面 + 症状记录页 + 设置页",
-    "status": "pending",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ]
-  },
-  {
-    "id": "9",
-    "content": "实现健康分析页 + 知识科普页",
-    "status": "pending",
-    "priority": "medium",
-    "skills": [
-      "taro-project"
-    ]
-  },
-  {
-    "id": "10",
-    "content": "配置路由、TabBar、app.config.ts，验证构建",
-    "status": "pending",
+    "content": "验证构建 + 截图验收",
+    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"

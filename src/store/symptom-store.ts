@@ -1,0 +1,72 @@
+import { create } from 'zustand';
+import * as symptomsApi from '@/api/symptoms';
+import type { DailySymptom, DailySymptomInsert } from '@/api/symptoms';
+import { useAuthStore } from '@/store/auth-store';
+
+interface SymptomState {
+  items: DailySymptom[];
+  loading: boolean;
+  loaded: boolean;
+  fetchRange: (startDate: string, endDate: string) => Promise<void>;
+  fetchRecent: (days?: number) => Promise<void>;
+  getByDate: (date: string) => Promise<DailySymptom | null>;
+  save: (date: string, input: Partial<DailySymptomInsert>) => Promise<DailySymptom>;
+  reset: () => void;
+}
+
+export const useSymptomStore = create<SymptomState>((set, get) => ({
+  items: [],
+  loading: false,
+  loaded: false,
+
+  fetchRange: async (startDate, endDate) => {
+    const user = useAuthStore.getState().user;
+    if (!user || get().loading) return;
+    set({ loading: true });
+    try {
+      const items = await symptomsApi.listSymptoms(user.id, startDate, endDate);
+      set({ items, loaded: true });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  fetchRecent: async (days = 7) => {
+    const user = useAuthStore.getState().user;
+    if (!user || get().loading) return;
+    set({ loading: true });
+    try {
+      const items = await symptomsApi.listRecentSymptoms(user.id, days);
+      set({ items, loaded: true });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  getByDate: async (date) => {
+    const user = useAuthStore.getState().user;
+    if (!user) return null;
+    return symptomsApi.getSymptomByDate(user.id, date);
+  },
+
+  save: async (date, input) => {
+    const user = useAuthStore.getState().user;
+    if (!user) throw new Error('请先登录');
+    const saved = await symptomsApi.upsertSymptom(user.id, date, input);
+    const existing = get().items.findIndex(i => i.record_date === date);
+    if (existing >= 0) {
+      const newItems = [...get().items];
+      newItems[existing] = saved;
+      set({ items: newItems });
+    } else {
+      set({ items: [saved, ...get().items] });
+    }
+    return saved;
+  },
+
+  reset: () => set({ items: [], loading: false, loaded: false }),
+}));
+
+useAuthStore.subscribe((s, prev) => {
+  if (prev.user && !s.user) useSymptomStore.getState().reset();
+});
