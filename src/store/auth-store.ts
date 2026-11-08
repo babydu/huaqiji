@@ -23,8 +23,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   signOut: () => authApi.signOut(),
   devLogin: async () => {
     if (!IS_DEV) return;
-    const { devQuickLogin } = await import('@/lib/dev-auth');
     try {
+      const { devQuickLogin } = await import('@/lib/dev-auth');
       await devQuickLogin();
     } catch (e) {
       console.warn('[dev-auth] 开发登录失败:', e);

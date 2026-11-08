@@ -19,3 +19,5 @@
 
 - `taro-lucide-tabbar` 图标下载因网络问题失败 → 改用 Python 生成简单圆形占位 PNG 图标
 - 小数值 Tailwind 类名（`h-1.5`、`py-1.5`、`py-2.5`、`py-3.5`）被 eslint 禁止 → 全部替换为整数类名
+- `process.env.NODE_ENV` 在 src 目录被 eslint 禁止 → 改用 Taro `defineConstants` 注入 `NODE_ENV` 常量
+- 开发账号密码 `devtest123` 被 Supabase 判定为弱密码（422 weak_password）→ 改为 `DevTest@2026!`
