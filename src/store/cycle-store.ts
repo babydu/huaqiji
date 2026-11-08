@@ -25,7 +25,12 @@ export const useCycleStore = create<CycleState>((set, get) => ({
 
   fetch: async () => {
     const user = useAuthStore.getState().user;
-    if (!user || get().loading) return;
+    if (get().loading) return;
+    if (!user) {
+      // 开发模式：无用户时返回空数据
+      set({ items: [], loaded: true, loading: false });
+      return;
+    }
     set({ loading: true });
     try {
       const items = await cyclesApi.listCycles(user.id);

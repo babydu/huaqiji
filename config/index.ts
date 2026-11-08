@@ -82,6 +82,7 @@ export default defineConfig<'vite'>(async (merge, _env) => {
     defineConstants: {
       TARO_ENV: JSON.stringify(process.env.TARO_ENV),
       MEOO_URL_ID: JSON.stringify((pkg as any).meoo?.['app-id'] ?? ''),
+      NODE_ENV: JSON.stringify(process.env.NODE_ENV),
     },
     copy: {
       patterns: [],

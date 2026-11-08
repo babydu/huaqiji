@@ -8,6 +8,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { getDayInfo, daysBetween } from '@/lib/cycle-utils';
 import { redirectToLogin } from '@/lib/redirect-to-login';
+import { IS_DEV } from '@/presets/env';
 
 export default function IndexPage() {
   const { user, loaded: authLoaded } = useAuthStore();
@@ -16,6 +17,12 @@ export default function IndexPage() {
 
   useEffect(() => {
     if (authLoaded && !user) {
+      // 开发模式下允许未登录浏览
+      if (IS_DEV) {
+        fetchCycles();
+        fetchSettings();
+        return;
+      }
       redirectToLogin('/pages/index/index');
       return;
     }
@@ -41,10 +48,6 @@ export default function IndexPage() {
     const latest = sorted[0];
     const today = new Date().toISOString().split('T')[0];
     if (today < latest.start_date) return null;
-    const end = latest.end_date || today;
-    if (today <= end) {
-      return daysBetween(latest.start_date, today) + 1;
-    }
     return daysBetween(latest.start_date, today) + 1;
   }, [cycles]);
 

@@ -3,6 +3,7 @@ import Taro from '@tarojs/taro';
 import { View, Text, Input } from '@tarojs/components';
 import { useAuthStore } from '@/store/auth-store';
 import { consumeReturnPath } from '@/lib/redirect-to-login';
+import { IS_DEV } from '@/presets/env';
 
 type Mode = 'signin' | 'signup';
 
@@ -141,6 +142,23 @@ export default function LoginPage() {
         <View className="i-mdi-wechat w-5 h-5 text-wechat" />
         <Text className="text-foreground font-medium">微信一键登录</Text>
       </View>
+
+      {/* 开发模式快捷登录 */}
+      {IS_DEV && (
+        <>
+          <View className="w-full flex items-center gap-3 my-6">
+            <View className="flex-1 h-px bg-muted" />
+            <Text className="text-xs text-muted-foreground">开发调试</Text>
+            <View className="flex-1 h-px bg-muted" />
+          </View>
+          <View
+            className="w-full bg-secondary rounded-lg py-3 flex items-center justify-center"
+            onClick={() => useAuthStore.getState().devLogin()}
+          >
+            <Text className="text-primary font-medium">免登录进入（开发模式）</Text>
+          </View>
+        </>
+      )}
     </View>
   );
 }

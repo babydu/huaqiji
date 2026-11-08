@@ -21,7 +21,11 @@ export const useSymptomStore = create<SymptomState>((set, get) => ({
 
   fetchRange: async (startDate, endDate) => {
     const user = useAuthStore.getState().user;
-    if (!user || get().loading) return;
+    if (get().loading) return;
+    if (!user) {
+      set({ items: [], loaded: true, loading: false });
+      return;
+    }
     set({ loading: true });
     try {
       const items = await symptomsApi.listSymptoms(user.id, startDate, endDate);
@@ -33,7 +37,11 @@ export const useSymptomStore = create<SymptomState>((set, get) => ({
 
   fetchRecent: async (days = 7) => {
     const user = useAuthStore.getState().user;
-    if (!user || get().loading) return;
+    if (get().loading) return;
+    if (!user) {
+      set({ items: [], loaded: true, loading: false });
+      return;
+    }
     set({ loading: true });
     try {
       const items = await symptomsApi.listRecentSymptoms(user.id, days);

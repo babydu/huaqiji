@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { User } from '@supabase/supabase-js';
 import * as authApi from '@/api/auth';
+import { IS_DEV } from '@/presets/env';
 
 interface AuthState {
   user: User | null;
@@ -9,16 +10,26 @@ interface AuthState {
   signInWithUsername: (username: string, password: string) => Promise<void>;
   signUpWithUsername: (username: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  devLogin: () => Promise<void>;
 }
 
 // 不在 action 里 setState，统一由 subscribeAuthState 推；token 刷新、被踢登录等所有路径走同一条
-export const useAuthStore = create<AuthState>(() => ({
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   loaded: false,
   signInWithWeapp: () => authApi.signInWithWeapp(),
   signInWithUsername: (username, password) => authApi.signInWithUsername(username, password),
   signUpWithUsername: (username, password) => authApi.signUpWithUsername(username, password),
   signOut: () => authApi.signOut(),
+  devLogin: async () => {
+    if (!IS_DEV) return;
+    const { devQuickLogin } = await import('@/lib/dev-auth');
+    try {
+      await devQuickLogin();
+    } catch (e) {
+      console.warn('[dev-auth] 开发登录失败:', e);
+    }
+  },
 }));
 
 // 模块加载即订阅，无需业务调 init；try/catch 兜底避免 client.ts 异常拖垮 App

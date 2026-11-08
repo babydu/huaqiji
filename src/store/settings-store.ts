@@ -19,7 +19,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   fetch: async () => {
     const user = useAuthStore.getState().user;
-    if (!user || get().loading) return;
+    if (get().loading) return;
+    if (!user) {
+      set({ data: null, loaded: true, loading: false });
+      return;
+    }
     set({ loading: true });
     try {
       const data = await settingsApi.getSettings(user.id);

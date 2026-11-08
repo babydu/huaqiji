@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { useCycleStore } from '@/store/cycle-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
+import { IS_DEV } from '@/presets/env';
 
 export default function ProfilePage() {
   const { user, loaded: authLoaded, signOut } = useAuthStore();
@@ -19,6 +20,10 @@ export default function ProfilePage() {
   }, [user]);
 
   const handleLogin = () => {
+    if (IS_DEV) {
+      useAuthStore.getState().devLogin();
+      return;
+    }
     redirectToLogin('/pages/profile/index');
   };
 

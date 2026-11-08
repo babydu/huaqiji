@@ -5,6 +5,7 @@ import { useCycleStore } from '@/store/cycle-store';
 import { useSymptomStore } from '@/store/symptom-store';
 import { useAuthStore } from '@/store/auth-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
+import { IS_DEV } from '@/presets/env';
 import type { DailySymptom } from '@/api/symptoms';
 
 export default function RecordPage() {
@@ -18,6 +19,11 @@ export default function RecordPage() {
 
   useEffect(() => {
     if (authLoaded && !user) {
+      if (IS_DEV) {
+        fetchCycles();
+        fetchRecent(7);
+        return;
+      }
       redirectToLogin('/pages/record/index');
       return;
     }
