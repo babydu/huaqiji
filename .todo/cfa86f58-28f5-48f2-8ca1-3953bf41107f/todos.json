@@ -1,54 +1,83 @@
 [
   {
+    "content": "重绘精致 TabBar 图标（lucide线性图标，失败则 Python PIL 绘制）",
     "id": "1",
-    "content": "优化全局配色：温暖桃粉主题，提升对比度和层次感",
-    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"
-    ]
+    ],
+    "status": "in_progress"
   },
   {
+    "content": "重写设计 token：柔雾玫瑰配色 + 渐变/阴影体系 + 新增 ui.ts 设计常量",
     "id": "2",
-    "content": "优化首页：状态卡片视觉升级、空态友好化、日历美化",
-    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"
-    ]
+    ],
+    "status": "pending"
   },
   {
+    "content": "重写 CycleStatusCard：渐变主视觉卡 + 双半环进度环 + 数据并排",
     "id": "3",
-    "content": "优化记录页、我的页面、登录页 UI",
-    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"
-    ]
+    ],
+    "status": "pending"
   },
   {
+    "content": "重写 Calendar：今日胶囊高亮 + 经期色块 + 预测虚线样式",
     "id": "4",
-    "content": "优化子页面：症状记录、健康分析、知识科普、设置",
-    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"
-    ]
+    ],
+    "status": "pending"
   },
   {
+    "content": "重构首页：问候语轻头部 + 主视觉日历 + 图例 + 浮动按钮",
     "id": "5",
-    "content": "验证构建 + 截图验收",
-    "status": "completed",
     "priority": "high",
     "skills": [
       "taro-project"
-    ]
+    ],
+    "status": "pending"
   },
   {
+    "content": "重构记录页：胶囊选择器 + 分段控件升级",
     "id": "6",
-    "content": "输出下一步迭代方向建议",
-    "status": "completed",
-    "priority": "medium",
-    "skills": []
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "重构我的页 + 登录页：渐变头部 + 情绪化设计",
+    "id": "7",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "子页面同语言升级：设置/症状记录/健康分析/知识科普",
+    "id": "8",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "validate + dev + 截图验收 + 迭代修复",
+    "id": "9",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
   }
 ]

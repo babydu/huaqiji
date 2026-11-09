@@ -6,6 +6,7 @@
 /* 小程序页面容器高度设置，确保垂直居中生效 */
 page {
   height: 100%;
+  background: #FAF6F4;
 }
 
 /* 首页 tips 滚动动画。@keyframes 无法写进 inline style，统一放到全局样式。 */
@@ -18,35 +19,38 @@ page {
   }
 }
 
-/* 通用语义色 token，可通过 Tailwind 工具类（bg-primary / text-foreground 等）使用 */
+/* 柔雾玫瑰 · 语义色 token，可通过 Tailwind 工具类（bg-primary / text-foreground 等）使用 */
 :root,
 page {
-  --background: #FFF5F2;
-  --foreground: #2D1F1F;
+  --background: #FAF6F4;
+  --foreground: #33272B;
   --card: #FFFFFF;
-  --card-foreground: #2D1F1F;
+  --card-foreground: #33272B;
   --popover: #FFFFFF;
-  --popover-foreground: #4A3535;
-  --primary: #F06B6B;
+  --popover-foreground: #4A3B40;
+  --primary: #C25472;
   --primary-foreground: #FFFFFF;
-  --secondary: #FFE8E4;
-  --secondary-foreground: #2D1F1F;
-  --muted: #FFF0EC;
-  --muted-foreground: #8B7070;
-  --accent: #FFE8E4;
-  --accent-foreground: #2D1F1F;
-  --destructive: #E53E3E;
-  --destructive-foreground: #FFF5F5;
-  --border: #FAD5CE;
-  --input: #FAD5CE;
-  --ring: #F06B6B;
+  --primary-soft: #F9E8ED;
+  --secondary: #F5EEEB;
+  --secondary-foreground: #5C4A50;
+  --muted: #F5EEEB;
+  --muted-foreground: #9B8A8F;
+  --accent: #FBEFF2;
+  --accent-foreground: #8E4A5E;
+  --destructive: #E05252;
+  --destructive-foreground: #FFFFFF;
+  --border: #F1E4E4;
+  --input: #F1E4E4;
+  --ring: #C25472;
   --radius: 16px;
-  --wechat: #07C160;
-  --period: #F06B6B;
-  --predict: #FFB4A8;
-  --ovulation: #6BB5D9;
-  --safe: #8DD4A8;
-  --fertile: #F5C842;
+  --wechat: #07c160;
+
+  /* 周期状态色 */
+  --period: #D9536C;
+  --predict: #F2C4CE;
+  --ovulation: #7B9FD4;
+  --safe: #83C7A5;
+  --fertile: #DFA85E;
 
   /* Tailwind v4 运行时变量（shadow / ring 工具类依赖） */
   --tw-shadow: 0 0 #0000;
@@ -74,6 +78,7 @@ page {
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -95,4 +100,25 @@ page {
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* 页面级渐变底（柔雾玫瑰：顶部玫瑰晕 → 暖白） */
+.page-gradient-head {
+  background: linear-gradient(175deg, #FBEFF2 0%, rgba(251, 239, 242, 0) 30%), #FAF6F4;
+}
+
+/* 卡片基础类：统一圆角 + 柔和投影 */
+.card-soft {
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(194, 84, 114, 0.07), 0 1px 3px rgba(51, 39, 43, 0.04);
+}
+
+/* 主按钮按压反馈（H5 :active 可用；小程序端接受无反馈降级） */
+.btn-press {
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.btn-press:active {
+  transform: scale(0.97);
+  opacity: 0.92;
 }
