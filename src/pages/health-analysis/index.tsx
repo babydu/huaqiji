@@ -4,9 +4,10 @@ import { useCycleStore } from '@/store/cycle-store';
 import { useSymptomStore } from '@/store/symptom-store';
 import { useAuthStore } from '@/store/auth-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
-import { COLOR, ILLUSTRATION, GRADIENT_BUTTON } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 export default function HealthAnalysisPage() {
+  const { COLOR, ILLUSTRATION, GRADIENT_BUTTON, themeKey } = useTheme();
   const { user, loaded: authLoaded } = useAuthStore();
   const {
     items: cycles,
@@ -97,14 +98,14 @@ export default function HealthAnalysisPage() {
 
   if (!authLoaded || !cyclesLoaded) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">加载中...</Text>
       </View>
     );
   }
 
   return (
-    <View className="min-h-screen page-gradient-head pb-6">
+    <View className={`min-h-screen page-gradient-head pb-6 theme-${themeKey}`}>
       {/* 轻头部 */}
       <View className="px-5 pt-5 pb-3">
         <Text className="text-xl font-bold block" style={{ color: COLOR.foreground }}>

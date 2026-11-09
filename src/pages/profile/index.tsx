@@ -6,43 +6,54 @@ import { useCycleStore } from '@/store/cycle-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
-import { GRADIENT_PROFILE, SHADOW_FLOAT, COLOR } from '@/lib/ui';
-
-const MENU_ITEMS = [
-  {
-    key: 'analysis',
-    label: '健康分析',
-    desc: '周期规律与症状趋势',
-    icon: 'i-lucide-bar-chart-3',
-    bg: '#EAF5F0',
-    color: '#5FB899',
-    needAuth: true,
-    url: '/pages/health-analysis/index',
-  },
-  {
-    key: 'knowledge',
-    label: '知识科普',
-    desc: '了解你的身体',
-    icon: 'i-lucide-book-open',
-    bg: '#EDF3FC',
-    color: '#6E9FD8',
-    needAuth: false,
-    url: '/pages/knowledge/index',
-  },
-  {
-    key: 'settings',
-    label: '设置',
-    desc: '周期参数与提醒',
-    icon: 'i-lucide-settings',
-    bg: '#F8F0E7',
-    color: '#D9925E',
-    needAuth: true,
-    url: '/pages/settings/index',
-  },
-];
+import { useTheme } from '@/store/theme-store';
 
 export default function ProfilePage() {
+  const { GRADIENT_PROFILE, SHADOW_FLOAT, COLOR, themeKey } = useTheme();
   const { user, loaded: authLoaded, signOut } = useAuthStore();
+
+  const menuItems = [
+    {
+      key: 'analysis',
+      label: '健康分析',
+      desc: '周期规律与症状趋势',
+      icon: 'i-lucide-bar-chart-3',
+      bg: '#EAF5F0',
+      color: '#5FB899',
+      needAuth: true,
+      url: '/pages/health-analysis/index',
+    },
+    {
+      key: 'knowledge',
+      label: '知识科普',
+      desc: '了解你的身体',
+      icon: 'i-lucide-book-open',
+      bg: '#EDF3FC',
+      color: '#6E9FD8',
+      needAuth: false,
+      url: '/pages/knowledge/index',
+    },
+    {
+      key: 'theme',
+      label: '主题外观',
+      desc: '挑一套喜欢的配色',
+      icon: 'i-lucide-palette',
+      bg: COLOR.primarySoft,
+      color: COLOR.primary,
+      needAuth: false,
+      url: '/pages/theme/index',
+    },
+    {
+      key: 'settings',
+      label: '设置',
+      desc: '周期参数与提醒',
+      icon: 'i-lucide-settings',
+      bg: '#F8F0E7',
+      color: '#D9925E',
+      needAuth: true,
+      url: '/pages/settings/index',
+    },
+  ];
   const { items: cycles, loaded: cyclesLoaded, fetch: fetchCycles } = useCycleStore();
   const { fetch: fetchSettings } = useSettingsStore();
 
@@ -69,7 +80,7 @@ export default function ProfilePage() {
     }
   };
 
-  const handleMenuTap = (item: (typeof MENU_ITEMS)[number]) => {
+  const handleMenuTap = (item: (typeof menuItems)[number]) => {
     if (item.needAuth && !user) {
       redirectToLogin('/pages/profile/index');
       return;
@@ -98,14 +109,14 @@ export default function ProfilePage() {
 
   if (!authLoaded || !cyclesLoaded) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">加载中...</Text>
       </View>
     );
   }
 
   return (
-    <View className="min-h-screen bg-background pb-6">
+    <View className={`min-h-screen bg-background pb-6 theme-${themeKey}`}>
       {/* 渐变头部 */}
       <View
         className="px-5 pt-7 pb-16"
@@ -200,12 +211,12 @@ export default function ProfilePage() {
       {/* 悬浮菜单卡 */}
       <View className="px-4 -mt-10 space-y-4">
         <View className="card-soft overflow-hidden">
-          {MENU_ITEMS.map((item, idx) => (
+          {menuItems.map((item, idx) => (
             <View
               key={item.key}
               className="flex items-center gap-3 px-4 py-4 btn-press"
               style={{
-                borderBottom: idx < MENU_ITEMS.length - 1 ? `1px solid ${COLOR.border}` : 'none',
+                borderBottom: idx < menuItems.length - 1 ? `1px solid ${COLOR.border}` : 'none',
               }}
               onClick={() => handleMenuTap(item)}
             >

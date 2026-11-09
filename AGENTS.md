@@ -9,12 +9,12 @@
 ## Architecture
 
 - **数据流**：页面 → Store (zustand) → API 层 → Supabase
-- **Store 层**：`auth-store`（认证状态）、`cycle-store`（经期记录+预测）、`symptom-store`（症状记录）、`settings-store`（用户设置）
+- **Store 层**：`auth-store`（认证状态）、`cycle-store`（经期记录+预测）、`symptom-store`（症状记录）、`settings-store`（用户设置）、`theme-store`（主题切换+本地持久化）
 - **API 层**：`api/cycles.ts`、`api/symptoms.ts`、`api/settings.ts`、`api/profile.ts`，所有 Supabase 调用集中在此
 - **组件层**：`Calendar`（月历视图）、`CycleStatusCard`（周期状态卡片）、`SymptomForm`（症状表单）
 - **工具函数**：`lib/cycle-utils.ts` 负责周期阶段计算、预测逻辑
 - **TabBar**：3 个页签（首页/记录/我的），图标为 lucide 线性 PNG（src/assets/tabbar/，cairosvg 本地渲染）
-- **视觉主题**：薰衣草紫；色值中心为 src/app.css（CSS 语义 token）与 src/lib/ui.ts（渐变/阴影/COLOR/插画 CDN），页面点缀色直接写在 style 内联（eslint 仅禁 Tailwind 任意值类名，不禁 style 色值）
+- **视觉主题**：多主题系统（薰衣草紫默认/鼠尾草绿/静谧蓝/落日琥珀/墨夜黑深色）；色值中心为 src/app.css（CSS 语义 token + .theme-* 变量覆盖层）与 src/lib/themes.ts（JS token：渐变/阴影/COLOR/插画/TabBar 色），切换统一走 src/store/theme-store.ts 的 useTheme()；页面点缀色直接写在 style 内联（eslint 仅禁 Tailwind 任意值类名，不禁 style 色值）；TabBar 图标 5 套在 src/assets/tabbar/<themeKey>/（tmp/gen-tabbar-themes.py 生成）
 
 ## What Didn't Work
 

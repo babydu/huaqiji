@@ -8,7 +8,8 @@ export default defineAppConfig({
     'pages/health-analysis/index',
     'pages/knowledge/index',
     'pages/knowledge-detail/index',
-    'pages/settings/index'
+    'pages/settings/index',
+    'pages/theme/index'
   ],
   window: {
     backgroundTextStyle: 'light',

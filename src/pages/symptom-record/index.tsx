@@ -5,7 +5,7 @@ import { SymptomForm } from '@/components/SymptomForm';
 import { useSymptomStore } from '@/store/symptom-store';
 import { useAuthStore } from '@/store/auth-store';
 import type { DailySymptom } from '@/api/symptoms';
-import { COLOR } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 function friendlyDate(dateStr: string) {
   const d = new Date(`${dateStr}T00:00:00`);
@@ -15,6 +15,7 @@ function friendlyDate(dateStr: string) {
 }
 
 export default function SymptomRecordPage() {
+  const { COLOR, themeKey } = useTheme();
   const router = useRouter();
   const date = router.params.date || new Date().toISOString().split('T')[0];
   const { user } = useAuthStore();
@@ -45,7 +46,7 @@ export default function SymptomRecordPage() {
 
   if (!user) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">请先登录</Text>
       </View>
     );
@@ -53,14 +54,14 @@ export default function SymptomRecordPage() {
 
   if (loading) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">加载中...</Text>
       </View>
     );
   }
 
   return (
-    <View className="min-h-screen page-gradient-head pb-6">
+    <View className={`min-h-screen page-gradient-head pb-6 theme-${themeKey}`}>
       {/* 轻头部 */}
       <View className="px-5 pt-5 pb-3 flex items-end justify-between">
         <View>

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { View, Text } from '@tarojs/components';
 import { getDayInfo } from '@/lib/cycle-utils';
 import type { Cycle } from '@/api/cycles';
-import { COLOR, SHADOW_SOFT } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 interface CalendarProps {
   cycles: Cycle[];
@@ -28,6 +28,7 @@ function getMonthDays(year: number, month: number) {
 }
 
 export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: CalendarProps) {
+  const { COLOR, SHADOW_SOFT } = useTheme();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());

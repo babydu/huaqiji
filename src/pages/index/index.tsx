@@ -9,7 +9,7 @@ import { useSettingsStore } from '@/store/settings-store';
 import { getDayInfo, daysBetween } from '@/lib/cycle-utils';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
-import { COLOR, SHADOW_SOFT, ILLUSTRATION } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -33,34 +33,8 @@ function formatMonthDay(dateStr: string | null | undefined) {
   return `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
-const QUICK_ACTIONS = [
-  {
-    key: 'period',
-    label: '记录经期',
-    icon: 'i-lucide-droplets',
-    bg: COLOR.primarySoft,
-    color: COLOR.primary,
-    isTab: true,
-  },
-  {
-    key: 'symptom',
-    label: '记录症状',
-    icon: 'i-lucide-clipboard-list',
-    bg: '#F8F0E7',
-    color: '#D9925E',
-    isTab: false,
-  },
-  {
-    key: 'analysis',
-    label: '健康分析',
-    icon: 'i-lucide-bar-chart-3',
-    bg: '#EAF5F0',
-    color: '#5FB899',
-    isTab: false,
-  },
-];
-
 export default function IndexPage() {
+  const { COLOR, ILLUSTRATION, themeKey } = useTheme();
   const { user, loaded: authLoaded } = useAuthStore();
   const {
     items: cycles,
@@ -71,6 +45,33 @@ export default function IndexPage() {
     getOvulationDate,
   } = useCycleStore();
   const { data: settings, fetch: fetchSettings } = useSettingsStore();
+
+  const quickActions = [
+    {
+      key: 'period',
+      label: '记录经期',
+      icon: 'i-lucide-droplets',
+      bg: COLOR.primarySoft,
+      color: COLOR.primary,
+      isTab: true,
+    },
+    {
+      key: 'symptom',
+      label: '记录症状',
+      icon: 'i-lucide-clipboard-list',
+      bg: '#F8F0E7',
+      color: '#D9925E',
+      isTab: false,
+    },
+    {
+      key: 'analysis',
+      label: '健康分析',
+      icon: 'i-lucide-bar-chart-3',
+      bg: '#EAF5F0',
+      color: '#5FB899',
+      isTab: false,
+    },
+  ];
 
   useEffect(() => {
     if (authLoaded && !user) {
@@ -125,14 +126,14 @@ export default function IndexPage() {
 
   if (!authLoaded || !loaded) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">加载中...</Text>
       </View>
     );
   }
 
   return (
-    <View className="min-h-screen page-gradient-head pb-6">
+    <View className={`min-h-screen page-gradient-head pb-6 theme-${themeKey}`}>
       {/* 轻头部：问候 + 花簇插画 */}
       <View className="px-5 pt-6 pb-2 flex items-start justify-between">
         <View className="flex-1 pt-3">
@@ -172,7 +173,7 @@ export default function IndexPage() {
 
         {/* 快捷操作 */}
         <View className="flex gap-3">
-          {QUICK_ACTIONS.map((action) => (
+          {quickActions.map((action) => (
             <View
               key={action.key}
               className="flex-1 card-soft p-4 flex flex-col items-center gap-2 btn-press"

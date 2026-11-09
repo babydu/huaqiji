@@ -1,16 +1,9 @@
 import { useState } from 'react';
 import { View, Text, ScrollView } from '@tarojs/components';
 import Taro from '@tarojs/taro';
-import { COLOR, GRADIENT_BUTTON, SHADOW_SOFT } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 const CATEGORIES = ['全部', '经期保健', '排卵知识', '情绪管理', '饮食健康'];
-
-const CATEGORY_STYLE: Record<string, { bg: string; color: string }> = {
-  经期保健: { bg: COLOR.primarySoft, color: COLOR.primary },
-  排卵知识: { bg: '#EDF3FC', color: '#6E9FD8' },
-  情绪管理: { bg: '#EFE8FA', color: '#9B85D9' },
-  饮食健康: { bg: '#EAF5F0', color: '#5FB899' },
-};
 
 interface Article {
   id: string;
@@ -32,7 +25,15 @@ const ARTICLES: Article[] = [
 ];
 
 export default function KnowledgePage() {
+  const { COLOR, GRADIENT_BUTTON, SHADOW_SOFT, themeKey } = useTheme();
   const [activeCategory, setActiveCategory] = useState('全部');
+
+  const CATEGORY_STYLE: Record<string, { bg: string; color: string }> = {
+    经期保健: { bg: COLOR.primarySoft, color: COLOR.primary },
+    排卵知识: { bg: '#EDF3FC', color: '#6E9FD8' },
+    情绪管理: { bg: '#EFE8FA', color: '#9B85D9' },
+    饮食健康: { bg: '#EAF5F0', color: '#5FB899' },
+  };
 
   const filtered =
     activeCategory === '全部'
@@ -40,7 +41,7 @@ export default function KnowledgePage() {
       : ARTICLES.filter((a) => a.category === activeCategory);
 
   return (
-    <View className="min-h-screen page-gradient-head pb-6">
+    <View className={`min-h-screen page-gradient-head pb-6 theme-${themeKey}`}>
       {/* 轻头部 */}
       <View className="px-5 pt-5 pb-3">
         <Text className="text-xl font-bold block" style={{ color: COLOR.foreground }}>

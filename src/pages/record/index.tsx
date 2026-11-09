@@ -6,18 +6,19 @@ import { useSymptomStore } from '@/store/symptom-store';
 import { useAuthStore } from '@/store/auth-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
-import { GRADIENT_BUTTON, SHADOW_SOFT, COLOR } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 import type { DailySymptom } from '@/api/symptoms';
 
-const CHIP_STYLES = {
-  flow: { bg: COLOR.primarySoft, color: COLOR.primary },
-  pain: { bg: '#F8F0E7', color: '#D9925E' },
-  mood: { bg: '#EAF5F0', color: '#5FB899' },
-  temp: { bg: '#EDF3FC', color: '#6E9FD8' },
-} as const;
-
 export default function RecordPage() {
+  const { GRADIENT_BUTTON, SHADOW_SOFT, COLOR, themeKey } = useTheme();
   const { user, loaded: authLoaded } = useAuthStore();
+
+  const CHIP_STYLES = {
+    flow: { bg: COLOR.primarySoft, color: COLOR.primary },
+    pain: { bg: '#F8F0E7', color: '#D9925E' },
+    mood: { bg: '#EAF5F0', color: '#5FB899' },
+    temp: { bg: '#EDF3FC', color: '#6E9FD8' },
+  } as const;
   const {
     items: cycles,
     loaded: cyclesLoaded,
@@ -154,14 +155,14 @@ export default function RecordPage() {
 
   if (!authLoaded || !cyclesLoaded) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">加载中...</Text>
       </View>
     );
   }
 
   return (
-    <View className="min-h-screen page-gradient-head pb-6">
+    <View className={`min-h-screen page-gradient-head pb-6 theme-${themeKey}`}>
       {/* 轻头部 */}
       <View className="px-5 pt-5 pb-3">
         <Text className="text-xl font-bold block" style={{ color: COLOR.foreground }}>

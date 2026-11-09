@@ -4,11 +4,12 @@ import { View, Text, Input, Image } from '@tarojs/components';
 import { useAuthStore } from '@/store/auth-store';
 import { consumeReturnPath } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
-import { GRADIENT_BUTTON, SHADOW_SOFT, SHADOW_CARD, COLOR, ILLUSTRATION } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 type Mode = 'signin' | 'signup';
 
 export default function LoginPage() {
+  const { GRADIENT_BUTTON, SHADOW_SOFT, SHADOW_CARD, COLOR, ILLUSTRATION, themeKey } = useTheme();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<Mode>('signin');
@@ -79,7 +80,7 @@ export default function LoginPage() {
   };
 
   return (
-    <View className="min-h-screen page-gradient-head flex flex-col items-center px-7 pt-14 pb-10">
+    <View className={`min-h-screen page-gradient-head flex flex-col items-center px-7 pt-14 pb-10 theme-${themeKey}`}>
       {/* 花束插画 */}
       <Image
         src={ILLUSTRATION.loginBouquet}

@@ -6,7 +6,7 @@
 /* 小程序页面容器高度设置，确保垂直居中生效 */
 page {
   height: 100%;
-  background: #FBF9FE;
+  background: var(--background);
 }
 
 /* 首页 tips 滚动动画。@keyframes 无法写进 inline style，统一放到全局样式。 */
@@ -44,6 +44,10 @@ page {
   --ring: #8B6EC4;
   --radius: 16px;
   --wechat: #07c160;
+
+  /* 主题跟随：页面顶部渐变 / 卡片阴影（公共类与 inline style 共用） */
+  --page-head-gradient: linear-gradient(175deg, #F0EAFB 0%, rgba(240, 234, 251, 0) 30%), #FBF9FE;
+  --shadow-card: 0 4px 16px rgba(139, 110, 196, 0.1), 0 1px 3px rgba(55, 48, 74, 0.04);
 
   /* 周期状态色 */
   --period: #E05A7E;
@@ -102,16 +106,16 @@ page {
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* 页面级渐变底（薰衣草紫：顶部紫晕 → 米白） */
+/* 页面级渐变底（随主题变量 --page-head-gradient 切换） */
 .page-gradient-head {
-  background: linear-gradient(175deg, #F0EAFB 0%, rgba(240, 234, 251, 0) 30%), #FBF9FE;
+  background: var(--page-head-gradient);
 }
 
-/* 卡片基础类：统一圆角 + 柔和投影 */
+/* 卡片基础类：统一圆角 + 柔和投影（随主题变量 --card / --shadow-card 切换） */
 .card-soft {
-  background: #FFFFFF;
+  background: var(--card);
   border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(139, 110, 196, 0.1), 0 1px 3px rgba(55, 48, 74, 0.04);
+  box-shadow: var(--shadow-card);
 }
 
 /* 主按钮按压反馈（H5 :active 可用；小程序端接受无反馈降级） */
@@ -121,4 +125,102 @@ page {
 .btn-press:active {
   transform: scale(0.97);
   opacity: 0.92;
+}
+
+/* ---------- 主题覆盖层：挂各页面根 View，子树内语义类与公共类全部跟随 ---------- */
+
+/* 鼠尾草绿 */
+.theme-sage {
+  --background: #F9FBF7;
+  --foreground: #2F3A32;
+  --card: #FFFFFF;
+  --card-foreground: #2F3A32;
+  --popover: #FFFFFF;
+  --popover-foreground: #2F3A32;
+  --primary: #6B8F71;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #EAF2EB;
+  --secondary: #F0F4EE;
+  --secondary-foreground: #57705C;
+  --muted: #F0F4EF;
+  --muted-foreground: #8FA093;
+  --accent: #E6F0E6;
+  --accent-foreground: #55775E;
+  --border: #E2EAE0;
+  --input: #E2EAE0;
+  --ring: #6B8F71;
+  --page-head-gradient: linear-gradient(175deg, #EAF2EB 0%, rgba(234, 242, 235, 0) 30%), #F9FBF7;
+  --shadow-card: 0 4px 16px rgba(107, 143, 113, 0.1), 0 1px 3px rgba(47, 58, 50, 0.04);
+}
+
+/* 静谧蓝 */
+.theme-blue {
+  --background: #F8FAFD;
+  --foreground: #2E3542;
+  --card: #FFFFFF;
+  --card-foreground: #2E3542;
+  --popover: #FFFFFF;
+  --popover-foreground: #2E3542;
+  --primary: #5B87B8;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #E9F0F8;
+  --secondary: #EFF3F8;
+  --secondary-foreground: #4E7398;
+  --muted: #EFF2F7;
+  --muted-foreground: #8D9AAC;
+  --accent: #E7EFF7;
+  --accent-foreground: #486E96;
+  --border: #E1E8F1;
+  --input: #E1E8F1;
+  --ring: #5B87B8;
+  --page-head-gradient: linear-gradient(175deg, #E9F0F8 0%, rgba(233, 240, 248, 0) 30%), #F8FAFD;
+  --shadow-card: 0 4px 16px rgba(91, 135, 184, 0.1), 0 1px 3px rgba(46, 53, 66, 0.04);
+}
+
+/* 落日琥珀 */
+.theme-amber {
+  --background: #FDFAF4;
+  --foreground: #3D3428;
+  --card: #FFFFFF;
+  --card-foreground: #3D3428;
+  --popover: #FFFFFF;
+  --popover-foreground: #3D3428;
+  --primary: #C77F45;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #FAEFE2;
+  --secondary: #F8F2E8;
+  --secondary-foreground: #A96B3A;
+  --muted: #F7F1E7;
+  --muted-foreground: #A89A85;
+  --accent: #F9EDDB;
+  --accent-foreground: #B07038;
+  --border: #EEE4D4;
+  --input: #EEE4D4;
+  --ring: #C77F45;
+  --page-head-gradient: linear-gradient(175deg, #FAEFE2 0%, rgba(250, 239, 226, 0) 30%), #FDFAF4;
+  --shadow-card: 0 4px 16px rgba(199, 127, 69, 0.12), 0 1px 3px rgba(61, 52, 40, 0.04);
+}
+
+/* 墨夜黑（深色） */
+.theme-midnight {
+  --background: #17161F;
+  --foreground: #ECEAF4;
+  --card: #232130;
+  --card-foreground: #ECEAF4;
+  --popover: #232130;
+  --popover-foreground: #ECEAF4;
+  --primary: #A78BFA;
+  --primary-foreground: #1F1B33;
+  --primary-soft: #2E2A44;
+  --secondary: #2A2836;
+  --secondary-foreground: #B9AEE0;
+  --muted: #2A2836;
+  --muted-foreground: #8E89A3;
+  --accent: #322E4A;
+  --accent-foreground: #C0AFF5;
+  --border: #33303F;
+  --input: #33303F;
+  --ring: #A78BFA;
+  --page-head-gradient: linear-gradient(175deg, #262238 0%, rgba(38, 34, 56, 0) 30%), #17161F;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
 }

@@ -1,6 +1,6 @@
 import { View, Text, ScrollView } from '@tarojs/components';
 import { useRouter } from '@tarojs/taro';
-import { GRADIENT_HERO, COLOR } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 interface ArticleContent {
   id: string;
@@ -83,20 +83,21 @@ const ARTICLES: Record<string, ArticleContent> = {
 };
 
 export default function KnowledgeDetailPage() {
+  const { GRADIENT_HERO, COLOR, themeKey } = useTheme();
   const router = useRouter();
   const id = router.params.id || '1';
   const article = ARTICLES[id];
 
   if (!article) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">文章不存在</Text>
       </View>
     );
   }
 
   return (
-    <View className="min-h-screen bg-background pb-6">
+    <View className={`min-h-screen bg-background pb-6 theme-${themeKey}`}>
       <ScrollView>
         {/* 渐变标题头 */}
         <View className="px-4 pt-4">

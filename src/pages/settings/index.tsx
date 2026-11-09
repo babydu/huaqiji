@@ -3,12 +3,13 @@ import { View, Text, Picker, Image } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useSettingsStore } from '@/store/settings-store';
 import { useAuthStore } from '@/store/auth-store';
-import { GRADIENT_BUTTON, SHADOW_SOFT, COLOR, ILLUSTRATION } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 const PERIOD_DAYS_OPTIONS = Array.from({ length: 10 }, (_, i) => `${i + 3}`);
 const CYCLE_DAYS_OPTIONS = Array.from({ length: 15 }, (_, i) => `${i + 21}`);
 
 export default function SettingsPage() {
+  const { GRADIENT_BUTTON, SHADOW_SOFT, COLOR, ILLUSTRATION, themeKey } = useTheme();
   const { user } = useAuthStore();
   const { data: settings, loaded, fetch: fetchSettings, update } = useSettingsStore();
   const [periodDays, setPeriodDays] = useState(settings?.default_period_days || 5);
@@ -45,14 +46,14 @@ export default function SettingsPage() {
 
   if (!user) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">请先登录</Text>
       </View>
     );
   }
 
   return (
-    <View className="min-h-screen page-gradient-head pb-6">
+    <View className={`min-h-screen page-gradient-head pb-6 theme-${themeKey}`}>
       {/* 轻头部 */}
       <View className="px-5 pt-5 pb-3">
         <Text className="text-xl font-bold block" style={{ color: COLOR.foreground }}>
@@ -159,7 +160,7 @@ export default function SettingsPage() {
               style={{
                 width: '48px',
                 height: '28px',
-                backgroundColor: remind ? COLOR.primary : '#E9E3F2',
+                backgroundColor: remind ? COLOR.primary : COLOR.border,
                 transition: 'background-color 0.2s ease',
               }}
               onClick={() => setRemind(!remind)}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Input, Textarea } from '@tarojs/components';
 import Taro from '@tarojs/taro';
-import { GRADIENT_BUTTON, SHADOW_SOFT, COLOR } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 interface SymptomFormProps {
   initialData?: {
@@ -43,6 +43,7 @@ const MOOD_OPTIONS = [
 ];
 
 export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
+  const { GRADIENT_BUTTON, SHADOW_SOFT, COLOR } = useTheme();
   const [flow, setFlow] = useState(initialData?.flow_level || '');
   const [pain, setPain] = useState(initialData?.pain_level || '');
   const [mood, setMood] = useState(initialData?.mood || '');

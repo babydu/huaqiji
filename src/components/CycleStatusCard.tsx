@@ -2,7 +2,7 @@ import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { ProgressRing } from '@/components/ProgressRing';
 import { getPhaseLabel, type CyclePhase } from '@/lib/cycle-utils';
-import { GRADIENT_HERO, SHADOW_FLOAT, PHASE_META, COLOR } from '@/lib/ui';
+import { useTheme } from '@/store/theme-store';
 
 interface CycleStatusCardProps {
   phase: CyclePhase;
@@ -20,6 +20,7 @@ export function CycleStatusCard({
   avgCycleLength,
   ovulationLabel,
 }: CycleStatusCardProps) {
+  const { GRADIENT_HERO, SHADOW_FLOAT, PHASE_META, COLOR } = useTheme();
   const meta = PHASE_META[phase] || PHASE_META.unknown;
   const label = getPhaseLabel(phase);
   const hasData = cycleDay !== null || daysUntilNext !== null;
