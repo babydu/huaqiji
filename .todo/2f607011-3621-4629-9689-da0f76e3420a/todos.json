@@ -1,38 +1,38 @@
 [
   {
-    "content": "批1：AI 生成 3 张紫色水彩插画 + 重生成 TabBar 图标（灰紫/丁香紫）",
+    "content": "批1：生成 9 张主题插画（sage/blue/amber）+ 参数化渲染 5 套主题 TabBar 图标 30 张",
     "id": "1",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "in_progress"
   },
   {
-    "content": "批2：重写 app.css + ui.ts 薰衣草紫 token（含新插画 URL/PHASE_META）",
+    "content": "批2：新建 themes.ts（5 套主题定义）+ theme-store（切换/持久化/原生同步）+ app.css 主题 class",
     "id": "2",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   },
   {
-    "content": "批3：app.config.ts + 6 个页面散落色值批量替换",
+    "content": "批3：12 个引用文件改 useTheme + 9 页根 class + 主题选择页 + 我的页入口 + 路由 + 删 ui.ts",
     "id": "3",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   },
   {
-    "content": "批4：validate + dev 重启 + 截图验收",
+    "content": "批4：validate + dev 重启 + 截图验收（含切主题/深色专项）",
     "id": "4",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   }
 ]
