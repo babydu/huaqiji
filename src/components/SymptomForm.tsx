@@ -51,16 +51,26 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
   const [notes, setNotes] = useState(initialData?.notes || '');
   const [saving, setSaving] = useState(false);
 
+  /* 至少填写一项才允许保存，避免产生全空记录 */
+  const trimmedNotes = notes.trim();
+  const tempNum = parseFloat(temp);
+  const hasInput = Boolean(flow || pain || mood || trimmedNotes || Number.isFinite(tempNum));
+
   const handleSave = async () => {
     if (saving) return;
+    if (!hasInput) {
+      console.warn('[SymptomForm] 拦截空记录保存', { flow, pain, mood, temp, notes: trimmedNotes });
+      Taro.showToast({ title: '请至少记录一项再保存', icon: 'none' });
+      return;
+    }
     setSaving(true);
     try {
       await onSave({
         flow_level: flow || undefined,
         pain_level: pain || undefined,
         mood: mood || undefined,
-        temperature: temp ? parseFloat(temp) : undefined,
-        notes: notes || undefined,
+        temperature: Number.isFinite(tempNum) ? tempNum : undefined,
+        notes: trimmedNotes || undefined,
       });
       Taro.showToast({ title: '保存成功', icon: 'success' });
     } catch (e) {
@@ -227,7 +237,7 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
 
       {/* 保存按钮 */}
       <View
-        className={`w-full py-3 rounded-2xl flex items-center justify-center btn-press ${saving ? 'opacity-60' : ''}`}
+        className={`w-full py-3 rounded-2xl flex items-center justify-center btn-press ${saving || !hasInput ? 'opacity-60' : ''}`}
         style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
         onClick={handleSave}
       >
