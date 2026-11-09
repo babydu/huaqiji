@@ -52,12 +52,22 @@ export default function SettingsPage() {
 
   return (
     <View className="min-h-screen bg-background pb-6">
-      <View className="px-4 pt-4 space-y-4">
-        {/* Default period days */}
-        <View className="bg-card rounded-xl p-5 border border-border">
-          <Text className="text-base font-bold text-foreground block mb-4">默认设置</Text>
+      <View className="px-4 pt-6 pb-2">
+        <Text className="text-2xl font-bold text-foreground">设置</Text>
+        <Text className="text-xs text-muted-foreground mt-1 block">个性化你的体验</Text>
+      </View>
 
-          <View className="flex items-center justify-between py-3 border-b border-border">
+      <View className="px-4 space-y-4">
+        {/* Default period days */}
+        <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
+          <View className="flex items-center gap-2 mb-4">
+            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFE8E4' }}>
+              <View className="i-lucide-settings w-4 h-4" style={{ color: '#F06B6B' }} />
+            </View>
+            <Text className="text-base font-bold text-foreground">默认设置</Text>
+          </View>
+
+          <View className="flex items-center justify-between py-3" style={{ borderBottom: '1px solid #FAD5CE' }}>
             <Text className="text-sm text-foreground">默认经期天数</Text>
             <Picker
               mode="selector"
@@ -89,8 +99,13 @@ export default function SettingsPage() {
         </View>
 
         {/* Reminder */}
-        <View className="bg-card rounded-xl p-5 border border-border">
-          <Text className="text-base font-bold text-foreground block mb-4">提醒设置</Text>
+        <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
+          <View className="flex items-center gap-2 mb-4">
+            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#E8F4FD' }}>
+              <View className="i-lucide-bell w-4 h-4" style={{ color: '#6BB5D9' }} />
+            </View>
+            <Text className="text-base font-bold text-foreground">提醒设置</Text>
+          </View>
           <View className="flex items-center justify-between">
             <View>
               <Text className="text-sm text-foreground block">经期提醒</Text>
@@ -98,7 +113,7 @@ export default function SettingsPage() {
             </View>
             <View
               className={`w-12 h-7 rounded-full p-1 transition-colors ${remind ? '' : 'bg-muted'}`}
-              style={{ backgroundColor: remind ? '#E8726E' : undefined }}
+              style={{ backgroundColor: remind ? '#F06B6B' : undefined }}
               onClick={() => setRemind(!remind)}
             >
               <View
@@ -111,14 +126,17 @@ export default function SettingsPage() {
         {/* Save */}
         <View
           className="w-full py-3 rounded-xl flex items-center justify-center"
-          style={{ backgroundColor: '#E8726E' }}
+          style={{ backgroundColor: '#F06B6B' }}
           onClick={handleSave}
         >
           <Text className="text-white font-medium">保存设置</Text>
         </View>
 
         {/* About */}
-        <View className="bg-card rounded-xl p-5 border border-border text-center">
+        <View className="bg-card rounded-2xl p-5 text-center" style={{ border: '1px solid #FAD5CE' }}>
+          <View className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2" style={{ backgroundColor: '#FFE8E4' }}>
+            <View className="i-lucide-flower-2 w-6 h-6" style={{ color: '#F06B6B' }} />
+          </View>
           <Text className="text-sm text-foreground block mb-1">花期记</Text>
           <Text className="text-xs text-muted-foreground">版本 1.0.0</Text>
           <Text className="text-xs text-muted-foreground mt-2 block">关爱自己，从记录开始</Text>

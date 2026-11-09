@@ -80,7 +80,7 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
               className={`flex-1 flex flex-col items-center py-3 rounded-xl border transition-all ${flow === opt.value ? 'bg-secondary border-primary' : 'bg-card border-border'}`}
               onClick={() => setFlow(flow === opt.value ? '' : opt.value)}
             >
-              <View className={opt.icon} style={{ width: '20px', height: '20px', color: flow === opt.value ? '#E8726E' : '#9B8A8C' }} />
+              <View className={opt.icon} style={{ width: '20px', height: '20px', color: flow === opt.value ? '#F06B6B' : '#8B7070' }} />
               <Text className={`text-xs mt-1 ${flow === opt.value ? 'text-primary font-medium' : 'text-muted-foreground'}`}>{opt.label}</Text>
             </View>
           ))}
@@ -113,7 +113,7 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
               className={`flex-1 flex flex-col items-center py-3 rounded-xl border transition-all ${mood === opt.value ? 'bg-secondary border-primary' : 'bg-card border-border'}`}
               onClick={() => setMood(mood === opt.value ? '' : opt.value)}
             >
-              <View className={opt.icon} style={{ width: '18px', height: '18px', color: mood === opt.value ? '#E8726E' : '#9B8A8C' }} />
+              <View className={opt.icon} style={{ width: '18px', height: '18px', color: mood === opt.value ? '#F06B6B' : '#8B7070' }} />
               <Text className={`text-xs mt-1 ${mood === opt.value ? 'text-primary font-medium' : 'text-muted-foreground'}`}>{opt.label}</Text>
             </View>
           ))}
@@ -153,7 +153,7 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
       {/* Save button */}
       <View
         className={`w-full py-3 rounded-xl flex items-center justify-center ${saving ? 'opacity-60' : ''}`}
-        style={{ backgroundColor: '#E8726E' }}
+        style={{ backgroundColor: '#F06B6B' }}
         onClick={handleSave}
       >
         <Text className="text-white font-medium">{saving ? '保存中...' : '保存记录'}</Text>

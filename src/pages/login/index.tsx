@@ -14,8 +14,6 @@ export default function LoginPage() {
 
   const isWeapp = Taro.getEnv() === Taro.ENV_TYPE.WEAPP;
 
-  // 跳转由 store 订阅驱动：避免依赖 supabase 事件触发时机；也覆盖已登录用户误进本页自动跳走。
-  // mount 时一次性消费暂存的 returnPath，避免后续访问拿到陈旧值
   useEffect(() => {
     const target = consumeReturnPath();
     const goBack = () => Taro.reLaunch({ url: target });
@@ -35,7 +33,6 @@ export default function LoginPage() {
     Taro.showLoading({ title: '请稍候', mask: true });
     try {
       await action();
-      // 成功不 hideLoading：页面即将被 reLaunch 关掉，loading 蒙层正好衔接到新页面
     } catch (e) {
       Taro.hideLoading();
       const message = (e as Error).message;
@@ -82,6 +79,11 @@ export default function LoginPage() {
 
   return (
     <View className="min-h-screen bg-background flex flex-col items-center px-6 pt-20">
+      {/* Logo area */}
+      <View className="w-20 h-20 rounded-full flex items-center justify-center mb-6" style={{ backgroundColor: '#FFE8E4' }}>
+        <View className="i-lucide-flower-2 w-10 h-10" style={{ color: '#F06B6B' }} />
+      </View>
+
       <Text className="text-2xl font-bold text-foreground mb-2">
         {mode === 'signin' ? '登录' : '注册'}
       </Text>
@@ -89,7 +91,7 @@ export default function LoginPage() {
         {mode === 'signin' ? '欢迎回来' : '创建一个新账号'}
       </Text>
 
-      <View className="w-full bg-card border border-border rounded-lg p-4 mb-3">
+      <View className="w-full bg-card rounded-xl p-4 mb-3" style={{ border: '1px solid #FAD5CE' }}>
         <Input
           className="w-full bg-transparent text-foreground"
           type="text"
@@ -100,7 +102,7 @@ export default function LoginPage() {
         />
       </View>
 
-      <View className="w-full bg-card border border-border rounded-lg p-4 mb-6">
+      <View className="w-full bg-card rounded-xl p-4 mb-6" style={{ border: '1px solid #FAD5CE' }}>
         <Input
           className="w-full bg-transparent text-foreground"
           password
@@ -112,10 +114,11 @@ export default function LoginPage() {
       </View>
 
       <View
-        className="w-full bg-primary rounded-lg py-3 flex items-center justify-center"
+        className="w-full rounded-xl py-3 flex items-center justify-center"
+        style={{ backgroundColor: '#F06B6B' }}
         onClick={onPasswordSubmit}
       >
-        <Text className="text-primary-foreground font-medium">
+        <Text className="text-white font-medium">
           {mode === 'signin' ? '登录' : '注册'}
         </Text>
       </View>
@@ -130,13 +133,14 @@ export default function LoginPage() {
       </View>
 
       <View className="w-full flex items-center gap-3 my-8">
-        <View className="flex-1 h-px bg-muted" />
+        <View className="flex-1 h-px" style={{ backgroundColor: '#FAD5CE' }} />
         <Text className="text-xs text-muted-foreground">或</Text>
-        <View className="flex-1 h-px bg-muted" />
+        <View className="flex-1 h-px" style={{ backgroundColor: '#FAD5CE' }} />
       </View>
 
       <View
-        className="w-full bg-card border-2 border-wechat rounded-lg py-3 flex items-center justify-center gap-2"
+        className="w-full bg-card rounded-xl py-3 flex items-center justify-center gap-2"
+        style={{ border: '2px solid #07C160' }}
         onClick={onWeappLogin}
       >
         <View className="i-mdi-wechat w-5 h-5 text-wechat" />
@@ -147,12 +151,12 @@ export default function LoginPage() {
       {IS_DEV && (
         <>
           <View className="w-full flex items-center gap-3 my-6">
-            <View className="flex-1 h-px bg-muted" />
+            <View className="flex-1 h-px" style={{ backgroundColor: '#FAD5CE' }} />
             <Text className="text-xs text-muted-foreground">开发调试</Text>
-            <View className="flex-1 h-px bg-muted" />
+            <View className="flex-1 h-px" style={{ backgroundColor: '#FAD5CE' }} />
           </View>
           <View
-            className="w-full bg-secondary rounded-lg py-3 flex items-center justify-center"
+            className="w-full bg-secondary rounded-xl py-3 flex items-center justify-center"
             onClick={() => useAuthStore.getState().devLogin()}
           >
             <Text className="text-primary font-medium">免登录进入（开发模式）</Text>

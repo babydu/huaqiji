@@ -63,15 +63,15 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
   const monthLabel = `${year}年${month + 1}月`;
 
   return (
-    <View className="bg-card rounded-xl p-4 border border-border">
+    <View className="bg-card rounded-2xl p-4" style={{ border: '1px solid #FAD5CE' }}>
       {/* Header */}
       <View className="flex items-center justify-between mb-4">
-        <View className="px-3 py-1 rounded-lg" onClick={prevMonth}>
-          <View className="i-lucide-chevron-left w-5 h-5 text-muted-foreground" />
+        <View className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFF0EC' }} onClick={prevMonth}>
+          <View className="i-lucide-chevron-left w-5 h-5" style={{ color: '#8B7070' }} />
         </View>
-        <Text className="text-foreground font-medium text-base">{monthLabel}</Text>
-        <View className="px-3 py-1 rounded-lg" onClick={nextMonth}>
-          <View className="i-lucide-chevron-right w-5 h-5 text-muted-foreground" />
+        <Text className="text-foreground font-bold text-base">{monthLabel}</Text>
+        <View className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFF0EC' }} onClick={nextMonth}>
+          <View className="i-lucide-chevron-right w-5 h-5" style={{ color: '#8B7070' }} />
         </View>
       </View>
 
@@ -79,7 +79,7 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
       <View className="flex mb-2">
         {WEEKDAYS.map(w => (
           <View key={w} className="flex-1 text-center">
-            <Text className="text-xs text-muted-foreground">{w}</Text>
+            <Text className="text-xs font-medium" style={{ color: '#8B7070' }}>{w}</Text>
           </View>
         ))}
       </View>
@@ -93,20 +93,20 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
             <View
               key={idx}
               className="flex-1 flex items-center justify-center"
-              style={{ height: '40px' }}
+              style={{ height: '44px' }}
               onClick={() => d.isCurrentMonth && onDayTap?.(d.date)}
             >
               {d.isCurrentMonth ? (
                 <View
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${bgClass} ${isToday ? 'ring-2 ring-primary' : ''}`}
-                  style={bgClass ? {} : {}}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center ${bgClass} ${isToday ? 'ring-2 ring-primary' : ''}`}
+                  style={isToday && !bgClass ? { backgroundColor: '#FFF0EC' } : {}}
                 >
-                  <Text className={`text-xs ${isToday ? 'text-primary font-bold' : 'text-foreground'}`}>
+                  <Text className={`text-sm ${isToday ? 'text-primary font-bold' : 'text-foreground'}`}>
                     {d.day}
                   </Text>
                 </View>
               ) : (
-                <View className="w-8 h-8" />
+                <View className="w-9 h-9" />
               )}
             </View>
           );
@@ -114,18 +114,18 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
       </View>
 
       {/* Legend */}
-      <View className="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-border">
+      <View className="flex items-center justify-center gap-4 mt-3 pt-3" style={{ borderTop: '1px solid #FAD5CE' }}>
         <View className="flex items-center gap-1">
           <View className="w-3 h-3 rounded-full bg-period" />
           <Text className="text-xs text-muted-foreground">经期</Text>
         </View>
         <View className="flex items-center gap-1">
           <View className="w-3 h-3 rounded-full bg-predict" />
-          <Text className="text-xs text-muted-foreground">预测经期</Text>
+          <Text className="text-xs text-muted-foreground">预测</Text>
         </View>
         <View className="flex items-center gap-1">
           <View className="w-3 h-3 rounded-full bg-ovulation" />
-          <Text className="text-xs text-muted-foreground">排卵日</Text>
+          <Text className="text-xs text-muted-foreground">排卵</Text>
         </View>
         <View className="flex items-center gap-1">
           <View className="w-3 h-3 rounded-full bg-safe" />

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View, Text, Image } from '@tarojs/components';
+import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useAuthStore } from '@/store/auth-store';
 import { useCycleStore } from '@/store/cycle-store';
@@ -50,7 +50,7 @@ export default function ProfilePage() {
     return maxStreak;
   })();
 
-  if (!authLoaded) {
+  if (!authLoaded || !cyclesLoaded) {
     return (
       <View className="min-h-screen bg-background flex items-center justify-center">
         <Text className="text-muted-foreground">加载中...</Text>
@@ -60,13 +60,18 @@ export default function ProfilePage() {
 
   return (
     <View className="min-h-screen bg-background pb-6">
-      <View className="px-4 pt-4 space-y-4">
+      <View className="px-4 pt-6 pb-2">
+        <Text className="text-2xl font-bold text-foreground">我的</Text>
+        <Text className="text-xs text-muted-foreground mt-1 block">个人中心</Text>
+      </View>
+
+      <View className="px-4 space-y-4">
         {/* User card */}
-        <View className="bg-card rounded-xl p-5 border border-border flex items-center gap-4">
+        <View className="bg-card rounded-2xl p-5 flex items-center gap-4" style={{ border: '1px solid #FAD5CE' }}>
           {user ? (
             <>
-              <View className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
-                <View className="i-lucide-user w-7 h-7 text-muted-foreground" />
+              <View className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFE8E4' }}>
+                <View className="i-lucide-user w-7 h-7" style={{ color: '#F06B6B' }} />
               </View>
               <View className="flex-1">
                 <Text className="text-base font-bold text-foreground block">{nickname}</Text>
@@ -83,11 +88,11 @@ export default function ProfilePage() {
         {/* Stats */}
         {user && (
           <View className="flex gap-3">
-            <View className="flex-1 bg-card rounded-xl p-4 border border-border text-center">
+            <View className="flex-1 bg-card rounded-2xl p-4 text-center" style={{ border: '1px solid #FAD5CE' }}>
               <Text className="text-2xl font-bold text-primary block">{cycleCount}</Text>
               <Text className="text-xs text-muted-foreground">记录周期</Text>
             </View>
-            <View className="flex-1 bg-card rounded-xl p-4 border border-border text-center">
+            <View className="flex-1 bg-card rounded-2xl p-4 text-center" style={{ border: '1px solid #FAD5CE' }}>
               <Text className="text-2xl font-bold text-primary block">{streakDays}</Text>
               <Text className="text-xs text-muted-foreground">连续记录</Text>
             </View>
@@ -95,34 +100,43 @@ export default function ProfilePage() {
         )}
 
         {/* Menu items */}
-        <View className="bg-card rounded-xl border border-border overflow-hidden">
+        <View className="bg-card rounded-2xl overflow-hidden" style={{ border: '1px solid #FAD5CE' }}>
           <View
-            className="flex items-center gap-3 px-4 py-4 border-b border-border"
+            className="flex items-center gap-3 px-4 py-4"
+            style={{ borderBottom: '1px solid #FAD5CE' }}
             onClick={() => {
               if (!user) { redirectToLogin('/pages/profile/index'); return; }
               Taro.navigateTo({ url: '/pages/health-analysis/index' });
             }}
           >
-            <View className="i-lucide-bar-chart-3 w-5 h-5 text-primary" />
+            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#E8F8EE' }}>
+              <View className="i-lucide-bar-chart-3 w-4 h-4" style={{ color: '#8DD4A8' }} />
+            </View>
             <Text className="text-sm text-foreground flex-1">健康分析</Text>
             <View className="i-lucide-chevron-right w-4 h-4 text-muted-foreground" />
           </View>
           <View
-            className="flex items-center gap-3 px-4 py-4 border-b border-border"
+            className="flex items-center gap-3 px-4 py-4"
+            style={{ borderBottom: '1px solid #FAD5CE' }}
             onClick={() => Taro.navigateTo({ url: '/pages/knowledge/index' })}
           >
-            <View className="i-lucide-book-open w-5 h-5 text-primary" />
+            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#E8F4FD' }}>
+              <View className="i-lucide-book-open w-4 h-4" style={{ color: '#6BB5D9' }} />
+            </View>
             <Text className="text-sm text-foreground flex-1">知识科普</Text>
             <View className="i-lucide-chevron-right w-4 h-4 text-muted-foreground" />
           </View>
           <View
-            className="flex items-center gap-3 px-4 py-4 border-b border-border"
+            className="flex items-center gap-3 px-4 py-4"
+            style={{ borderBottom: '1px solid #FAD5CE' }}
             onClick={() => {
               if (!user) { redirectToLogin('/pages/profile/index'); return; }
               Taro.navigateTo({ url: '/pages/settings/index' });
             }}
           >
-            <View className="i-lucide-settings w-5 h-5 text-primary" />
+            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F3E8FF' }}>
+              <View className="i-lucide-settings w-4 h-4" style={{ color: '#A78BFA' }} />
+            </View>
             <Text className="text-sm text-foreground flex-1">设置</Text>
             <View className="i-lucide-chevron-right w-4 h-4 text-muted-foreground" />
           </View>
@@ -131,7 +145,9 @@ export default function ProfilePage() {
               className="flex items-center gap-3 px-4 py-4"
               onClick={handleLogout}
             >
-              <View className="i-lucide-log-out w-5 h-5 text-destructive" />
+              <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FEE2E2' }}>
+                <View className="i-lucide-log-out w-4 h-4" style={{ color: '#E53E3E' }} />
+              </View>
               <Text className="text-sm text-destructive flex-1">退出登录</Text>
             </View>
           )}

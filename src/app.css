@@ -21,32 +21,32 @@ page {
 /* 通用语义色 token，可通过 Tailwind 工具类（bg-primary / text-foreground 等）使用 */
 :root,
 page {
-  --background: #FFF8F6;
-  --foreground: #3D2C2E;
+  --background: #FFF5F2;
+  --foreground: #2D1F1F;
   --card: #FFFFFF;
-  --card-foreground: #3D2C2E;
+  --card-foreground: #2D1F1F;
   --popover: #FFFFFF;
-  --popover-foreground: #5C4A4C;
-  --primary: #E8726E;
+  --popover-foreground: #4A3535;
+  --primary: #F06B6B;
   --primary-foreground: #FFFFFF;
-  --secondary: #FFF0ED;
-  --secondary-foreground: #3D2C2E;
-  --muted: #FDF2F0;
-  --muted-foreground: #9B8A8C;
-  --accent: #FFF0ED;
-  --accent-foreground: #3D2C2E;
-  --destructive: #DC2626;
-  --destructive-foreground: #FEF2F2;
-  --border: #F5DDD9;
-  --input: #F5DDD9;
-  --ring: #E8726E;
-  --radius: 12px;
+  --secondary: #FFE8E4;
+  --secondary-foreground: #2D1F1F;
+  --muted: #FFF0EC;
+  --muted-foreground: #8B7070;
+  --accent: #FFE8E4;
+  --accent-foreground: #2D1F1F;
+  --destructive: #E53E3E;
+  --destructive-foreground: #FFF5F5;
+  --border: #FAD5CE;
+  --input: #FAD5CE;
+  --ring: #F06B6B;
+  --radius: 16px;
   --wechat: #07C160;
-  --period: #E85D5D;
-  --predict: #F5A8A3;
-  --ovulation: #7EB8DA;
-  --safe: #A8D5BA;
-  --fertile: #F5C26B;
+  --period: #F06B6B;
+  --predict: #FFB4A8;
+  --ovulation: #6BB5D9;
+  --safe: #8DD4A8;
+  --fertile: #F5C842;
 
   /* Tailwind v4 运行时变量（shadow / ring 工具类依赖） */
   --tw-shadow: 0 0 #0000;

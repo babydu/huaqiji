@@ -1,17 +1,16 @@
 [
   {
     "id": "1",
-    "content": "初始化云服务 + 创建数据库表",
+    "content": "优化全局配色：温暖桃粉主题，提升对比度和层次感",
     "status": "completed",
     "priority": "high",
     "skills": [
-      "meoo-cloud",
-      "supabase-data-access"
+      "taro-project"
     ]
   },
   {
     "id": "2",
-    "content": "配置设计系统 + TabBar 图标",
+    "content": "优化首页：状态卡片视觉升级、空态友好化、日历美化",
     "status": "completed",
     "priority": "high",
     "skills": [
@@ -20,25 +19,25 @@
   },
   {
     "id": "3",
-    "content": "创建 API 层",
+    "content": "优化记录页、我的页面、登录页 UI",
     "status": "completed",
     "priority": "high",
     "skills": [
-      "supabase-data-access"
+      "taro-project"
     ]
   },
   {
     "id": "4",
-    "content": "创建 Store 层 + 工具函数",
+    "content": "优化子页面：症状记录、健康分析、知识科普、设置",
     "status": "completed",
     "priority": "high",
     "skills": [
-      "supabase-data-access"
+      "taro-project"
     ]
   },
   {
     "id": "5",
-    "content": "创建共享组件 + 首页 + 记录页 + 我的页面",
+    "content": "验证构建 + 截图验收",
     "status": "completed",
     "priority": "high",
     "skills": [
@@ -47,20 +46,9 @@
   },
   {
     "id": "6",
-    "content": "实现子页面：症状记录、健康分析、知识科普、设置",
+    "content": "输出下一步迭代方向建议",
     "status": "completed",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ]
-  },
-  {
-    "id": "7",
-    "content": "验证构建 + 截图验收",
-    "status": "completed",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ]
+    "priority": "medium",
+    "skills": []
   }
 ]

@@ -53,12 +53,13 @@ export default function SymptomRecordPage() {
 
   return (
     <View className="min-h-screen bg-background pb-6">
-      <View className="px-4 pt-4">
-        <View className="bg-card rounded-xl p-5 border border-border mb-4">
-          <Text className="text-base font-bold text-foreground block mb-1">记录症状</Text>
-          <Text className="text-sm text-muted-foreground">{date}</Text>
-        </View>
-        <View className="bg-card rounded-xl p-5 border border-border">
+      <View className="px-4 pt-6 pb-2">
+        <Text className="text-2xl font-bold text-foreground">记录症状</Text>
+        <Text className="text-xs text-muted-foreground mt-1 block">{date}</Text>
+      </View>
+
+      <View className="px-4">
+        <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
           <SymptomForm
             initialData={existing || undefined}
             onSave={handleSave}

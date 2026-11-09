@@ -49,9 +49,9 @@ export default function HealthAnalysisPage() {
     const avg = cycleLengths.reduce((a, b) => a + b, 0) / cycleLengths.length;
     const variance = cycleLengths.reduce((sum, l) => sum + (l - avg) ** 2, 0) / cycleLengths.length;
     const stdDev = Math.sqrt(variance);
-    if (stdDev <= 2) return { label: '规律', color: '#A8D5BA' };
-    if (stdDev <= 4) return { label: '较规律', color: '#F5C26B' };
-    return { label: '不规律', color: '#E85D5D' };
+    if (stdDev <= 2) return { label: '规律', color: '#8DD4A8' };
+    if (stdDev <= 4) return { label: '较规律', color: '#F5C842' };
+    return { label: '不规律', color: '#F06B6B' };
   }, [cycleLengths]);
 
   const symptomStats = useMemo(() => {
@@ -88,10 +88,20 @@ export default function HealthAnalysisPage() {
 
   return (
     <View className="min-h-screen bg-background pb-6">
-      <View className="px-4 pt-4 space-y-4">
+      <View className="px-4 pt-6 pb-2">
+        <Text className="text-2xl font-bold text-foreground">健康分析</Text>
+        <Text className="text-xs text-muted-foreground mt-1 block">了解你的身体规律</Text>
+      </View>
+
+      <View className="px-4 space-y-4">
         {/* Cycle stats */}
-        <View className="bg-card rounded-xl p-5 border border-border">
-          <Text className="text-base font-bold text-foreground block mb-4">周期统计</Text>
+        <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
+          <View className="flex items-center gap-2 mb-4">
+            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFE8E4' }}>
+              <View className="i-lucide-bar-chart-3 w-4 h-4" style={{ color: '#F06B6B' }} />
+            </View>
+            <Text className="text-base font-bold text-foreground">周期统计</Text>
+          </View>
           <View className="flex gap-4">
             <View className="flex-1 text-center">
               <Text className="text-2xl font-bold text-primary block">{avgCycleLength || '--'}</Text>
@@ -110,10 +120,10 @@ export default function HealthAnalysisPage() {
 
         {/* Regularity */}
         {regularity ? (
-          <View className="bg-card rounded-xl p-5 border border-border">
+          <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
             <Text className="text-base font-bold text-foreground block mb-3">周期规律性</Text>
             <View className="flex items-center gap-3">
-              <View className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: `${regularity.color}25` }}>
+              <View className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: `${regularity.color}20` }}>
                 <View className="i-lucide-activity w-6 h-6" style={{ color: regularity.color }} />
               </View>
               <View>
@@ -123,15 +133,17 @@ export default function HealthAnalysisPage() {
             </View>
           </View>
         ) : (
-          <View className="bg-card rounded-xl p-5 border border-border text-center">
-            <View className="i-lucide-lock w-8 h-8 text-muted-foreground mx-auto mb-2" />
+          <View className="bg-card rounded-2xl p-5 text-center" style={{ border: '1px solid #FAD5CE' }}>
+            <View className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2" style={{ backgroundColor: '#FFF0EC' }}>
+              <View className="i-lucide-lock w-6 h-6" style={{ color: '#8B7070' }} />
+            </View>
             <Text className="text-sm text-muted-foreground">再记录 {3 - cycleLengths.length} 个周期后解锁规律性分析</Text>
           </View>
         )}
 
         {/* Cycle length trend */}
         {cycleLengths.length > 0 && (
-          <View className="bg-card rounded-xl p-5 border border-border">
+          <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
             <Text className="text-base font-bold text-foreground block mb-4">周期长度趋势</Text>
             <View className="flex items-end gap-2" style={{ height: '100px' }}>
               {cycleLengths.map((len, idx) => {
@@ -142,7 +154,7 @@ export default function HealthAnalysisPage() {
                 return (
                   <View key={idx} className="flex-1 flex flex-col items-center gap-1">
                     <Text className="text-xs text-foreground font-medium">{len}</Text>
-                    <View className="w-full rounded-t-md" style={{ height: `${height}%`, backgroundColor: '#E8726E', minHeight: '8px' }} />
+                    <View className="w-full rounded-t-md" style={{ height: `${height}%`, backgroundColor: '#F06B6B', minHeight: '8px' }} />
                   </View>
                 );
               })}
@@ -152,14 +164,14 @@ export default function HealthAnalysisPage() {
 
         {/* Symptom stats */}
         {symptomStats.totalRecords > 0 && (
-          <View className="bg-card rounded-xl p-5 border border-border">
+          <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
             <Text className="text-base font-bold text-foreground block mb-4">近 3 个月症状</Text>
             <View className="space-y-3">
               <View className="flex items-center justify-between">
                 <Text className="text-sm text-foreground">痛经频率</Text>
                 <Text className="text-sm font-bold text-primary">{symptomStats.painRate}%</Text>
               </View>
-              <View className="h-2 rounded-full bg-muted overflow-hidden">
+              <View className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: '#FFF0EC' }}>
                 <View className="h-full rounded-full bg-primary" style={{ width: `${symptomStats.painRate}%` }} />
               </View>
               {symptomStats.topMood && (

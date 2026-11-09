@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useCycleStore } from '@/store/cycle-store';
@@ -99,18 +99,28 @@ export default function RecordPage() {
 
   return (
     <View className="min-h-screen bg-background pb-6">
-      <View className="px-4 pt-4 space-y-4">
+      <View className="px-4 pt-6 pb-2">
+        <Text className="text-2xl font-bold text-foreground">记录</Text>
+        <Text className="text-xs text-muted-foreground mt-1 block">记录你的身体变化</Text>
+      </View>
+
+      <View className="px-4 space-y-4">
         {/* Period tracking */}
-        <View className="bg-card rounded-xl p-5 border border-border">
-          <Text className="text-base font-bold text-foreground block mb-3">经期记录</Text>
+        <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
+          <View className="flex items-center gap-2 mb-4">
+            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFE8E4' }}>
+              <View className="i-lucide-droplets w-4 h-4" style={{ color: '#F06B6B' }} />
+            </View>
+            <Text className="text-base font-bold text-foreground">经期记录</Text>
+          </View>
           {isInPeriod ? (
             <View>
-              <Text className="text-sm text-muted-foreground block mb-2">
+              <Text className="text-sm text-muted-foreground block mb-3">
                 经期开始于 {periodStart}，已持续 <Text className="text-primary font-bold">{periodDays}</Text> 天
               </Text>
               <View
                 className="w-full py-3 rounded-xl flex items-center justify-center"
-                style={{ backgroundColor: '#F5DDD9' }}
+                style={{ backgroundColor: '#FFE8E4' }}
                 onClick={handlePeriodToggle}
               >
                 <Text className="text-primary font-medium">标记经期结束</Text>
@@ -118,12 +128,12 @@ export default function RecordPage() {
             </View>
           ) : (
             <View>
-              <Text className="text-sm text-muted-foreground block mb-2">
+              <Text className="text-sm text-muted-foreground block mb-3">
                 {latestCycle ? `上次经期：${latestCycle.start_date}` : '还没有记录过经期'}
               </Text>
               <View
                 className="w-full py-3 rounded-xl flex items-center justify-center"
-                style={{ backgroundColor: '#E8726E' }}
+                style={{ backgroundColor: '#F06B6B' }}
                 onClick={handlePeriodToggle}
               >
                 <Text className="text-white font-medium">记录经期开始</Text>
@@ -133,34 +143,39 @@ export default function RecordPage() {
         </View>
 
         {/* Today's symptom quick view */}
-        <View className="bg-card rounded-xl p-5 border border-border">
+        <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
           <View className="flex items-center justify-between mb-3">
-            <Text className="text-base font-bold text-foreground">今日症状</Text>
+            <View className="flex items-center gap-2">
+              <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#E8F4FD' }}>
+                <View className="i-lucide-clipboard-list w-4 h-4" style={{ color: '#6BB5D9' }} />
+              </View>
+              <Text className="text-base font-bold text-foreground">今日症状</Text>
+            </View>
             <View
               onClick={() => Taro.navigateTo({ url: `/pages/symptom-record/index?date=${todayStr}` })}
             >
-              <Text className="text-xs text-primary">{todaySymptom ? '编辑' : '去记录'}</Text>
+              <Text className="text-xs text-primary font-medium">{todaySymptom ? '编辑' : '去记录'}</Text>
             </View>
           </View>
           {todaySymptom ? (
-            <View className="flex gap-3 flex-wrap">
+            <View className="flex gap-2 flex-wrap">
               {todaySymptom.flow_level && todaySymptom.flow_level !== 'none' && (
-                <View className="bg-secondary rounded-lg px-3 py-2">
+                <View className="rounded-lg px-3 py-2" style={{ backgroundColor: '#FFE8E4' }}>
                   <Text className="text-xs text-foreground">经量: {flowLabel(todaySymptom.flow_level)}</Text>
                 </View>
               )}
               {todaySymptom.pain_level && todaySymptom.pain_level !== 'none' && (
-                <View className="bg-secondary rounded-lg px-3 py-2">
+                <View className="rounded-lg px-3 py-2" style={{ backgroundColor: '#FFF3E0' }}>
                   <Text className="text-xs text-foreground">痛经: {painLabel(todaySymptom.pain_level)}</Text>
                 </View>
               )}
               {todaySymptom.mood && (
-                <View className="bg-secondary rounded-lg px-3 py-2">
+                <View className="rounded-lg px-3 py-2" style={{ backgroundColor: '#E8F8EE' }}>
                   <Text className="text-xs text-foreground">情绪: {moodLabel(todaySymptom.mood)}</Text>
                 </View>
               )}
               {todaySymptom.temperature && (
-                <View className="bg-secondary rounded-lg px-3 py-2">
+                <View className="rounded-lg px-3 py-2" style={{ backgroundColor: '#E8F4FD' }}>
                   <Text className="text-xs text-foreground">体温: {todaySymptom.temperature}°C</Text>
                 </View>
               )}
@@ -174,14 +189,20 @@ export default function RecordPage() {
         </View>
 
         {/* Recent 7 days */}
-        <View className="bg-card rounded-xl p-5 border border-border">
-          <Text className="text-base font-bold text-foreground block mb-3">最近记录</Text>
+        <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
+          <View className="flex items-center gap-2 mb-3">
+            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F3E8FF' }}>
+              <View className="i-lucide-clock w-4 h-4" style={{ color: '#A78BFA' }} />
+            </View>
+            <Text className="text-base font-bold text-foreground">最近记录</Text>
+          </View>
           {recentSymptoms.length > 0 ? (
             <View className="space-y-2">
               {recentSymptoms.slice(0, 7).map((s: DailySymptom) => (
                 <View
                   key={s.id}
-                  className="flex items-center justify-between py-2 border-b border-border last:border-b-0"
+                  className="flex items-center justify-between py-2"
+                  style={{ borderBottom: '1px solid #FAD5CE' }}
                   onClick={() => Taro.navigateTo({ url: `/pages/symptom-record/index?date=${s.record_date}` })}
                 >
                   <Text className="text-sm text-foreground">{s.record_date}</Text>
