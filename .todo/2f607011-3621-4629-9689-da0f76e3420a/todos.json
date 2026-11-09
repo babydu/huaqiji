@@ -1,0 +1,47 @@
+[
+  {
+    "content": "批1：TabBar 图标换奶油甜心主色 + AI 生成 3 张水彩插画 + 重写 app.css/ui.ts token",
+    "id": "1",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "批2：新建 ProgressRing 大环组件 + 重写 CycleStatusCard/Calendar/SymptomForm",
+    "id": "2",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "批3：重写首页（大环主视觉）/记录页/我的页/登录页",
+    "id": "3",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "批4：子页面换新 token：设置/症状记录/健康分析/知识科普/详情",
+    "id": "4",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "批5：validate + dev + 截图验收 + 迭代修复",
+    "id": "5",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  }
+]

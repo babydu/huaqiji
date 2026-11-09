@@ -1,107 +1,188 @@
 import { View, Text } from '@tarojs/components';
+import Taro from '@tarojs/taro';
+import { ProgressRing } from '@/components/ProgressRing';
 import { getPhaseLabel, type CyclePhase } from '@/lib/cycle-utils';
+import { GRADIENT_HERO, SHADOW_FLOAT, PHASE_META, COLOR } from '@/lib/ui';
 
 interface CycleStatusCardProps {
   phase: CyclePhase;
   daysUntilNext: number | null;
   cycleDay: number | null;
   avgCycleLength: number | null;
+  /** 排卵日展示文案，如「11月20日」 */
+  ovulationLabel?: string | null;
 }
 
-function getPhaseColor(phase: CyclePhase): string {
-  switch (phase) {
-    case 'period': return '#F06B6B';
-    case 'follicular': return '#8DD4A8';
-    case 'ovulation': return '#6BB5D9';
-    case 'luteal': return '#F5C842';
-    case 'safe': return '#8DD4A8';
-    default: return '#F06B6B';
-  }
-}
-
-function getPhaseIcon(phase: CyclePhase): string {
-  switch (phase) {
-    case 'period': return 'i-lucide-droplets';
-    case 'follicular': return 'i-lucide-sprout';
-    case 'ovulation': return 'i-lucide-egg';
-    case 'luteal': return 'i-lucide-cloud';
-    case 'safe': return 'i-lucide-shield';
-    default: return 'i-lucide-circle';
-  }
-}
-
-export function CycleStatusCard({ phase, daysUntilNext, cycleDay, avgCycleLength }: CycleStatusCardProps) {
-  const color = getPhaseColor(phase);
-  const icon = getPhaseIcon(phase);
+export function CycleStatusCard({
+  phase,
+  daysUntilNext,
+  cycleDay,
+  avgCycleLength,
+  ovulationLabel,
+}: CycleStatusCardProps) {
+  const meta = PHASE_META[phase] || PHASE_META.unknown;
   const label = getPhaseLabel(phase);
-  const progress = cycleDay && avgCycleLength ? Math.min((cycleDay / avgCycleLength) * 100, 100) : 0;
-  const hasData = daysUntilNext !== null || cycleDay !== null;
+  const hasData = cycleDay !== null || daysUntilNext !== null;
+  const progress =
+    cycleDay && avgCycleLength ? Math.min(cycleDay / avgCycleLength, 1) : 0.04;
+
+  const nextLabel =
+    daysUntilNext === null
+      ? '待预测'
+      : daysUntilNext <= 0
+        ? '就是今天'
+        : `${daysUntilNext} 天`;
 
   return (
     <View
-      className="rounded-2xl p-5"
-      style={{
-        background: hasData
-          ? `linear-gradient(135deg, ${color}12 0%, ${color}08 100%)`
-          : 'linear-gradient(135deg, #FFF5F2 0%, #FFE8E4 100%)',
-        border: `1px solid ${color}30`,
-      }}
+      className="rounded-3xl px-6 pt-5 pb-6"
+      style={{ background: GRADIENT_HERO, boxShadow: SHADOW_FLOAT }}
     >
-      <View className="flex items-center justify-between">
-        <View className="flex-1">
-          <View className="flex items-center gap-2 mb-2">
-            <View
-              className="w-8 h-8 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: `${color}20` }}
-            >
-              <View className={icon} style={{ width: '18px', height: '18px', color }} />
-            </View>
-            <Text className="text-lg font-bold text-foreground">{label}</Text>
-          </View>
-          {daysUntilNext !== null && daysUntilNext > 0 ? (
-            <View className="flex items-baseline gap-1">
-              <Text className="text-sm text-muted-foreground">距离下次经期还有</Text>
-              <Text className="text-2xl font-bold" style={{ color }}>{daysUntilNext}</Text>
-              <Text className="text-sm text-muted-foreground">天</Text>
-            </View>
-          ) : daysUntilNext !== null && daysUntilNext <= 0 ? (
-            <Text className="text-sm font-medium" style={{ color }}>经期即将到来，注意保暖</Text>
-          ) : (
-            <View>
-              <Text className="text-sm text-muted-foreground">记录更多经期数据以获取预测</Text>
-              <View className="mt-2 flex items-center gap-1">
-                <View className="i-lucide-flower-2 w-4 h-4" style={{ color: '#F06B6B' }} />
-                <Text className="text-xs" style={{ color: '#F06B6B' }}>开始记录你的第一个周期吧</Text>
-              </View>
-            </View>
-          )}
-          {cycleDay && (
-            <Text className="text-xs text-muted-foreground mt-1">
-              周期第 {cycleDay} 天
-            </Text>
-          )}
-        </View>
-
-        {/* Progress ring */}
+      {/* 顶部：阶段徽章 */}
+      <View className="flex items-center justify-between mb-5">
         <View
-          className="w-20 h-20 rounded-full flex items-center justify-center"
-          style={{ backgroundColor: `${color}15` }}
+          className="flex items-center gap-1 px-3 py-1 rounded-full"
+          style={{ backgroundColor: 'rgba(255, 255, 255, 0.22)' }}
         >
           <View
-            className="w-14 h-14 rounded-full flex items-center justify-center"
-            style={{ backgroundColor: `${color}30` }}
+            className={meta.icon}
+            style={{ width: '14px', height: '14px', color: COLOR.white }}
+          />
+          <Text className="text-xs font-medium" style={{ color: COLOR.white }}>
+            {label}
+          </Text>
+        </View>
+        {hasData && (
+          <Text className="text-xs" style={{ color: 'rgba(255, 255, 255, 0.75)' }}>
+            {avgCycleLength ? `周期约 ${avgCycleLength} 天` : '持续记录更精准'}
+          </Text>
+        )}
+      </View>
+
+      {/* 主区：进度环 + 关键数据 */}
+      <View className="flex items-center gap-5">
+        <View className="flex-shrink-0">
+          <ProgressRing
+            size={128}
+            thickness={10}
+            progress={progress}
+            trackColor="rgba(255, 255, 255, 0.28)"
+            progressColor={COLOR.white}
           >
-            <Text className="text-base font-bold" style={{ color }}>
-              {cycleDay || '—'}
+            {hasData ? (
+              <View className="flex flex-col items-center">
+                <Text
+                  className="font-bold leading-none"
+                  style={{ fontSize: '30px', color: COLOR.white }}
+                >
+                  {cycleDay ?? '—'}
+                </Text>
+                <Text
+                  className="mt-1"
+                  style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.8)' }}
+                >
+                  周期第{cycleDay ?? '--'}天
+                </Text>
+              </View>
+            ) : (
+              <View className="flex flex-col items-center">
+                <View
+                  className="i-lucide-flower-2"
+                  style={{ width: '30px', height: '30px', color: COLOR.white }}
+                />
+                <Text
+                  className="mt-1"
+                  style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.8)' }}
+                >
+                  待记录
+                </Text>
+              </View>
+            )}
+          </ProgressRing>
+        </View>
+
+        <View className="flex-1 flex flex-col gap-3">
+          <View className="flex items-center gap-2">
+            <View
+              className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.22)' }}
+            >
+              <View
+                className="i-lucide-droplet"
+                style={{ width: '13px', height: '13px', color: COLOR.white }}
+              />
+            </View>
+            <Text className="text-xs flex-1" style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
+              距下次经期
+            </Text>
+            <Text className="text-sm font-bold" style={{ color: COLOR.white }}>
+              {nextLabel}
             </Text>
           </View>
+
+          <View className="flex items-center gap-2">
+            <View
+              className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.22)' }}
+            >
+              <View
+                className="i-lucide-sparkles"
+                style={{ width: '13px', height: '13px', color: COLOR.white }}
+              />
+            </View>
+            <Text className="text-xs flex-1" style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
+              排卵日
+            </Text>
+            <Text className="text-sm font-bold" style={{ color: COLOR.white }}>
+              {ovulationLabel || '待预测'}
+            </Text>
+          </View>
+
+          {!hasData ? (
+            <View
+              className="flex items-center justify-center gap-1 py-2 rounded-full mt-1 btn-press"
+              style={{ backgroundColor: COLOR.white }}
+              onClick={() => Taro.switchTab({ url: '/pages/record/index' })}
+            >
+              <View
+                className="i-lucide-plus"
+                style={{ width: '14px', height: '14px', color: COLOR.primary }}
+              />
+              <Text className="text-xs font-bold" style={{ color: COLOR.primary }}>
+                记录第一次经期
+              </Text>
+            </View>
+          ) : (
+            <View className="flex items-center gap-2">
+              <View
+                className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
+                style={{ backgroundColor: 'rgba(255, 255, 255, 0.22)' }}
+              >
+                <View
+                  className="i-lucide-calendar-heart"
+                  style={{ width: '13px', height: '13px', color: COLOR.white }}
+                />
+              </View>
+              <Text className="text-xs flex-1" style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
+                经期状态
+              </Text>
+              <Text className="text-sm font-bold" style={{ color: COLOR.white }}>
+                {phase === 'period' ? '进行中' : '规律记录中'}
+              </Text>
+            </View>
+          )}
         </View>
       </View>
 
-      {/* Progress bar */}
-      {progress > 0 && (
-        <View className="mt-4 h-2 rounded-full overflow-hidden" style={{ backgroundColor: `${color}20` }}>
-          <View className="h-full rounded-full" style={{ width: `${progress}%`, backgroundColor: color }} />
+      {/* 底部提示 */}
+      {daysUntilNext !== null && daysUntilNext <= 2 && daysUntilNext >= 0 && (
+        <View
+          className="mt-4 py-2 rounded-xl text-center"
+          style={{ backgroundColor: 'rgba(255, 255, 255, 0.18)' }}
+        >
+          <Text className="text-xs" style={{ color: COLOR.white }}>
+            经期将至，记得准备好卫生用品，注意保暖休息
+          </Text>
         </View>
       )}
     </View>

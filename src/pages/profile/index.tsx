@@ -6,6 +6,40 @@ import { useCycleStore } from '@/store/cycle-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
+import { GRADIENT_PROFILE, SHADOW_FLOAT, COLOR } from '@/lib/ui';
+
+const MENU_ITEMS = [
+  {
+    key: 'analysis',
+    label: '健康分析',
+    desc: '周期规律与症状趋势',
+    icon: 'i-lucide-bar-chart-3',
+    bg: '#EAF7F0',
+    color: '#4CAF8E',
+    needAuth: true,
+    url: '/pages/health-analysis/index',
+  },
+  {
+    key: 'knowledge',
+    label: '知识科普',
+    desc: '了解你的身体',
+    icon: 'i-lucide-book-open',
+    bg: '#EFF5FD',
+    color: '#6C9FDB',
+    needAuth: false,
+    url: '/pages/knowledge/index',
+  },
+  {
+    key: 'settings',
+    label: '设置',
+    desc: '周期参数与提醒',
+    icon: 'i-lucide-settings',
+    bg: '#FFF4EC',
+    color: '#E8965A',
+    needAuth: true,
+    url: '/pages/settings/index',
+  },
+];
 
 export default function ProfilePage() {
   const { user, loaded: authLoaded, signOut } = useAuthStore();
@@ -35,8 +69,17 @@ export default function ProfilePage() {
     }
   };
 
+  const handleMenuTap = (item: (typeof MENU_ITEMS)[number]) => {
+    if (item.needAuth && !user) {
+      redirectToLogin('/pages/profile/index');
+      return;
+    }
+    Taro.navigateTo({ url: item.url });
+  };
+
   const meta = user?.user_metadata ?? {};
   const nickname = (meta as any).nickname || (meta as any).username || '微信用户';
+  const avatarChar = nickname.slice(0, 1).toUpperCase();
 
   const cycleCount = cycles.length;
   const streakDays = (() => {
@@ -44,7 +87,10 @@ export default function ProfilePage() {
     const sorted = [...cycles].sort((a, b) => b.start_date.localeCompare(a.start_date));
     let maxStreak = 0;
     for (let i = 0; i < sorted.length - 1; i++) {
-      const diff = Math.round((new Date(sorted[i].start_date).getTime() - new Date(sorted[i + 1].start_date).getTime()) / 86400000);
+      const diff = Math.round(
+        (new Date(sorted[i].start_date).getTime() - new Date(sorted[i + 1].start_date).getTime()) /
+          86400000,
+      );
       if (diff > 0) maxStreak++;
     }
     return maxStreak;
@@ -60,102 +106,161 @@ export default function ProfilePage() {
 
   return (
     <View className="min-h-screen bg-background pb-6">
-      <View className="px-4 pt-6 pb-2">
-        <Text className="text-2xl font-bold text-foreground">我的</Text>
-        <Text className="text-xs text-muted-foreground mt-1 block">个人中心</Text>
-      </View>
-
-      <View className="px-4 space-y-4">
-        {/* User card */}
-        <View className="bg-card rounded-2xl p-5 flex items-center gap-4" style={{ border: '1px solid #FAD5CE' }}>
-          {user ? (
-            <>
-              <View className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFE8E4' }}>
-                <View className="i-lucide-user w-7 h-7" style={{ color: '#F06B6B' }} />
+      {/* 渐变头部 */}
+      <View
+        className="px-5 pt-7 pb-16"
+        style={{ background: GRADIENT_PROFILE, borderRadius: '0 0 28px 28px' }}
+      >
+        {user ? (
+          <>
+            <View className="flex items-center gap-3">
+              <View
+                className="w-14 h-14 rounded-full flex items-center justify-center"
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.25)',
+                  border: '2px solid rgba(255, 255, 255, 0.5)',
+                }}
+              >
+                <Text className="text-xl font-bold" style={{ color: COLOR.white }}>
+                  {avatarChar}
+                </Text>
               </View>
               <View className="flex-1">
-                <Text className="text-base font-bold text-foreground block">{nickname}</Text>
-                <Text className="text-xs text-muted-foreground">已记录 {cycleCount} 个周期</Text>
+                <Text className="text-lg font-bold block" style={{ color: COLOR.white }}>
+                  {nickname}
+                </Text>
+                <Text className="text-xs" style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
+                  已温柔陪伴你 {cycleCount} 个周期
+                </Text>
               </View>
-            </>
-          ) : (
-            <View className="w-full flex items-center justify-center py-3" onClick={handleLogin}>
-              <Text className="text-primary font-medium">点击登录</Text>
             </View>
-          )}
+            <View className="flex gap-3 mt-5">
+              <View
+                className="flex-1 rounded-2xl py-3 text-center"
+                style={{ backgroundColor: 'rgba(255, 255, 255, 0.18)' }}
+              >
+                <Text
+                  className="text-2xl font-bold block leading-none"
+                  style={{ color: COLOR.white }}
+                >
+                  {cycleCount}
+                </Text>
+                <Text className="text-xs mt-1" style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
+                  记录周期
+                </Text>
+              </View>
+              <View
+                className="flex-1 rounded-2xl py-3 text-center"
+                style={{ backgroundColor: 'rgba(255, 255, 255, 0.18)' }}
+              >
+                <Text
+                  className="text-2xl font-bold block leading-none"
+                  style={{ color: COLOR.white }}
+                >
+                  {streakDays}
+                </Text>
+                <Text className="text-xs mt-1" style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
+                  连续记录
+                </Text>
+              </View>
+            </View>
+          </>
+        ) : (
+          <View className="flex items-center gap-3">
+            <View
+              className="w-14 h-14 rounded-full flex items-center justify-center"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.25)' }}
+            >
+              <View
+                className="i-lucide-user-round"
+                style={{ width: '26px', height: '26px', color: COLOR.white }}
+              />
+            </View>
+            <View className="flex-1">
+              <Text className="text-lg font-bold block" style={{ color: COLOR.white }}>
+                你好呀
+              </Text>
+              <Text className="text-xs" style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
+                登录后同步你的周期数据
+              </Text>
+            </View>
+            <View
+              className="px-4 py-2 rounded-full btn-press"
+              style={{ backgroundColor: COLOR.white, boxShadow: SHADOW_FLOAT }}
+              onClick={handleLogin}
+            >
+              <Text className="text-xs font-bold" style={{ color: COLOR.primary }}>
+                立即登录
+              </Text>
+            </View>
+          </View>
+        )}
+      </View>
+
+      {/* 悬浮菜单卡 */}
+      <View className="px-4 -mt-10 space-y-4">
+        <View className="card-soft overflow-hidden">
+          {MENU_ITEMS.map((item, idx) => (
+            <View
+              key={item.key}
+              className="flex items-center gap-3 px-4 py-4 btn-press"
+              style={{
+                borderBottom: idx < MENU_ITEMS.length - 1 ? `1px solid ${COLOR.border}` : 'none',
+              }}
+              onClick={() => handleMenuTap(item)}
+            >
+              <View
+                className="w-9 h-9 rounded-full flex items-center justify-center"
+                style={{ backgroundColor: item.bg }}
+              >
+                <View
+                  className={item.icon}
+                  style={{ width: '18px', height: '18px', color: item.color }}
+                />
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-medium block" style={{ color: COLOR.foreground }}>
+                  {item.label}
+                </Text>
+                <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                  {item.desc}
+                </Text>
+              </View>
+              <View
+                className="i-lucide-chevron-right"
+                style={{ width: '16px', height: '16px', color: COLOR.mutedForeground }}
+              />
+            </View>
+          ))}
         </View>
 
-        {/* Stats */}
         {user && (
-          <View className="flex gap-3">
-            <View className="flex-1 bg-card rounded-2xl p-4 text-center" style={{ border: '1px solid #FAD5CE' }}>
-              <Text className="text-2xl font-bold text-primary block">{cycleCount}</Text>
-              <Text className="text-xs text-muted-foreground">记录周期</Text>
-            </View>
-            <View className="flex-1 bg-card rounded-2xl p-4 text-center" style={{ border: '1px solid #FAD5CE' }}>
-              <Text className="text-2xl font-bold text-primary block">{streakDays}</Text>
-              <Text className="text-xs text-muted-foreground">连续记录</Text>
+          <View className="card-soft overflow-hidden">
+            <View className="flex items-center gap-3 px-4 py-4 btn-press" onClick={handleLogout}>
+              <View
+                className="w-9 h-9 rounded-full flex items-center justify-center"
+                style={{ backgroundColor: '#FDEDED' }}
+              >
+                <View
+                  className="i-lucide-log-out"
+                  style={{ width: '18px', height: '18px', color: '#E05252' }}
+                />
+              </View>
+              <Text className="text-sm flex-1" style={{ color: '#E05252' }}>
+                退出登录
+              </Text>
+              <View
+                className="i-lucide-chevron-right"
+                style={{ width: '16px', height: '16px', color: COLOR.mutedForeground }}
+              />
             </View>
           </View>
         )}
 
-        {/* Menu items */}
-        <View className="bg-card rounded-2xl overflow-hidden" style={{ border: '1px solid #FAD5CE' }}>
-          <View
-            className="flex items-center gap-3 px-4 py-4"
-            style={{ borderBottom: '1px solid #FAD5CE' }}
-            onClick={() => {
-              if (!user) { redirectToLogin('/pages/profile/index'); return; }
-              Taro.navigateTo({ url: '/pages/health-analysis/index' });
-            }}
-          >
-            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#E8F8EE' }}>
-              <View className="i-lucide-bar-chart-3 w-4 h-4" style={{ color: '#8DD4A8' }} />
-            </View>
-            <Text className="text-sm text-foreground flex-1">健康分析</Text>
-            <View className="i-lucide-chevron-right w-4 h-4 text-muted-foreground" />
-          </View>
-          <View
-            className="flex items-center gap-3 px-4 py-4"
-            style={{ borderBottom: '1px solid #FAD5CE' }}
-            onClick={() => Taro.navigateTo({ url: '/pages/knowledge/index' })}
-          >
-            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#E8F4FD' }}>
-              <View className="i-lucide-book-open w-4 h-4" style={{ color: '#6BB5D9' }} />
-            </View>
-            <Text className="text-sm text-foreground flex-1">知识科普</Text>
-            <View className="i-lucide-chevron-right w-4 h-4 text-muted-foreground" />
-          </View>
-          <View
-            className="flex items-center gap-3 px-4 py-4"
-            style={{ borderBottom: '1px solid #FAD5CE' }}
-            onClick={() => {
-              if (!user) { redirectToLogin('/pages/profile/index'); return; }
-              Taro.navigateTo({ url: '/pages/settings/index' });
-            }}
-          >
-            <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F3E8FF' }}>
-              <View className="i-lucide-settings w-4 h-4" style={{ color: '#A78BFA' }} />
-            </View>
-            <Text className="text-sm text-foreground flex-1">设置</Text>
-            <View className="i-lucide-chevron-right w-4 h-4 text-muted-foreground" />
-          </View>
-          {user && (
-            <View
-              className="flex items-center gap-3 px-4 py-4"
-              onClick={handleLogout}
-            >
-              <View className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FEE2E2' }}>
-                <View className="i-lucide-log-out w-4 h-4" style={{ color: '#E53E3E' }} />
-              </View>
-              <Text className="text-sm text-destructive flex-1">退出登录</Text>
-            </View>
-          )}
-        </View>
-
-        {/* App info */}
         <View className="text-center pt-4">
-          <Text className="text-xs text-muted-foreground">花期记 v1.0.0</Text>
+          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+            花期记 · 愿每个周期都被温柔对待
+          </Text>
         </View>
       </View>
     </View>

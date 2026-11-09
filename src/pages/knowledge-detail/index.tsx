@@ -1,5 +1,6 @@
 import { View, Text, ScrollView } from '@tarojs/components';
 import { useRouter } from '@tarojs/taro';
+import { GRADIENT_HERO, COLOR } from '@/lib/ui';
 
 interface ArticleContent {
   id: string;
@@ -97,16 +98,49 @@ export default function KnowledgeDetailPage() {
   return (
     <View className="min-h-screen bg-background pb-6">
       <ScrollView>
+        {/* 渐变标题头 */}
         <View className="px-4 pt-4">
-          <View className="bg-card rounded-xl p-5 border border-border mb-4">
-            <Text className="text-xs text-primary mb-2 block">{article.category}</Text>
-            <Text className="text-xl font-bold text-foreground block">{article.title}</Text>
+          <View
+            className="rounded-3xl px-5 py-6"
+            style={{ background: GRADIENT_HERO }}
+          >
+            <View
+              className="self-start inline-flex px-3 py-1 rounded-full mb-3"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.22)' }}
+            >
+              <Text className="text-xs font-medium" style={{ color: COLOR.white }}>
+                {article.category}
+              </Text>
+            </View>
+            <Text className="text-xl font-bold block leading-7" style={{ color: COLOR.white }}>
+              {article.title}
+            </Text>
           </View>
+        </View>
 
+        {/* 章节卡片 */}
+        <View className="px-4 mt-4">
           {article.sections.map((section, idx) => (
-            <View key={idx} className="bg-card rounded-xl p-5 border border-border mb-3">
-              <Text className="text-base font-bold text-foreground block mb-3">{section.heading}</Text>
-              <Text className="text-sm text-foreground leading-6">{section.content}</Text>
+            <View key={idx} className="card-soft p-5 mb-3">
+              <View className="flex items-center gap-2 mb-2">
+                <View
+                  className="w-6 h-6 rounded-full flex items-center justify-center"
+                  style={{ backgroundColor: COLOR.primarySoft }}
+                >
+                  <Text className="text-xs font-bold" style={{ color: COLOR.primary }}>
+                    {idx + 1}
+                  </Text>
+                </View>
+                <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>
+                  {section.heading}
+                </Text>
+              </View>
+              <Text
+                className="text-sm leading-6 pl-8 block"
+                style={{ color: COLOR.mutedForeground }}
+              >
+                {section.content}
+              </Text>
             </View>
           ))}
         </View>

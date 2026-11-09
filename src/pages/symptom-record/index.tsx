@@ -5,6 +5,14 @@ import { SymptomForm } from '@/components/SymptomForm';
 import { useSymptomStore } from '@/store/symptom-store';
 import { useAuthStore } from '@/store/auth-store';
 import type { DailySymptom } from '@/api/symptoms';
+import { COLOR } from '@/lib/ui';
+
+function friendlyDate(dateStr: string) {
+  const d = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+  return `${d.getMonth() + 1}月${d.getDate()}日 星期${weekdays[d.getDay()]}`;
+}
 
 export default function SymptomRecordPage() {
   const router = useRouter();
@@ -18,7 +26,7 @@ export default function SymptomRecordPage() {
   useEffect(() => {
     if (!user) return;
     setLoading(true);
-    getByDate(date).then(data => {
+    getByDate(date).then((data) => {
       setExisting(data);
       setLoading(false);
     });
@@ -52,19 +60,25 @@ export default function SymptomRecordPage() {
   }
 
   return (
-    <View className="min-h-screen bg-background pb-6">
-      <View className="px-4 pt-6 pb-2">
-        <Text className="text-2xl font-bold text-foreground">记录症状</Text>
-        <Text className="text-xs text-muted-foreground mt-1 block">{date}</Text>
+    <View className="min-h-screen page-gradient-head pb-6">
+      {/* 轻头部 */}
+      <View className="px-5 pt-5 pb-3 flex items-end justify-between">
+        <View>
+          <Text className="text-xl font-bold block" style={{ color: COLOR.foreground }}>
+            {existing ? '编辑今天的记录' : '记录症状'}
+          </Text>
+          <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
+            {friendlyDate(date)}
+          </Text>
+        </View>
+        <View
+          className="i-lucide-notebook-pen"
+          style={{ width: '22px', height: '22px', color: COLOR.primary, marginBottom: 2 }}
+        />
       </View>
 
       <View className="px-4">
-        <View className="bg-card rounded-2xl p-5" style={{ border: '1px solid #FAD5CE' }}>
-          <SymptomForm
-            initialData={existing || undefined}
-            onSave={handleSave}
-          />
-        </View>
+        <SymptomForm initialData={existing || undefined} onSave={handleSave} />
       </View>
     </View>
   );

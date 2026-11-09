@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import Taro from '@tarojs/taro';
-import { View, Text, Input } from '@tarojs/components';
+import { View, Text, Input, Image } from '@tarojs/components';
 import { useAuthStore } from '@/store/auth-store';
 import { consumeReturnPath } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
+import { GRADIENT_BUTTON, SHADOW_SOFT, SHADOW_CARD, COLOR, ILLUSTRATION } from '@/lib/ui';
 
 type Mode = 'signin' | 'signup';
 
@@ -78,88 +79,111 @@ export default function LoginPage() {
   };
 
   return (
-    <View className="min-h-screen bg-background flex flex-col items-center px-6 pt-20">
-      {/* Logo area */}
-      <View className="w-20 h-20 rounded-full flex items-center justify-center mb-6" style={{ backgroundColor: '#FFE8E4' }}>
-        <View className="i-lucide-flower-2 w-10 h-10" style={{ color: '#F06B6B' }} />
-      </View>
+    <View className="min-h-screen page-gradient-head flex flex-col items-center px-7 pt-14 pb-10">
+      {/* 花束插画 */}
+      <Image
+        src={ILLUSTRATION.loginBouquet}
+        style={{ width: '148px', height: '148px' }}
+        mode="aspectFit"
+      />
 
-      <Text className="text-2xl font-bold text-foreground mb-2">
-        {mode === 'signin' ? '登录' : '注册'}
+      <Text className="text-2xl font-bold mt-3" style={{ color: COLOR.foreground }}>
+        欢迎来到花期记
       </Text>
-      <Text className="text-sm text-muted-foreground mb-10">
-        {mode === 'signin' ? '欢迎回来' : '创建一个新账号'}
+      <Text className="text-sm mt-2 mb-8" style={{ color: COLOR.mutedForeground }}>
+        你的贴心周期伙伴，记录每一份变化
       </Text>
 
-      <View className="w-full bg-card rounded-xl p-4 mb-3" style={{ border: '1px solid #FAD5CE' }}>
+      {/* 输入卡片 */}
+      <View
+        className="w-full rounded-2xl px-4 py-1 mb-3"
+        style={{ backgroundColor: COLOR.white, boxShadow: SHADOW_CARD }}
+      >
         <Input
-          className="w-full bg-transparent text-foreground"
+          className="w-full text-sm"
+          style={{ color: COLOR.foreground, height: '52px' }}
           type="text"
           value={username}
           placeholder="用户名"
-          placeholderClass="text-muted-foreground"
+          placeholderClass="placeholder-muted"
           onInput={(e) => setUsername(e.detail.value)}
         />
       </View>
 
-      <View className="w-full bg-card rounded-xl p-4 mb-6" style={{ border: '1px solid #FAD5CE' }}>
+      <View
+        className="w-full rounded-2xl px-4 py-1 mb-6"
+        style={{ backgroundColor: COLOR.white, boxShadow: SHADOW_CARD }}
+      >
         <Input
-          className="w-full bg-transparent text-foreground"
+          className="w-full text-sm"
+          style={{ color: COLOR.foreground, height: '52px' }}
           password
           value={password}
           placeholder="密码"
-          placeholderClass="text-muted-foreground"
+          placeholderClass="placeholder-muted"
           onInput={(e) => setPassword(e.detail.value)}
         />
       </View>
 
+      {/* 主按钮 */}
       <View
-        className="w-full rounded-xl py-3 flex items-center justify-center"
-        style={{ backgroundColor: '#F06B6B' }}
+        className="w-full rounded-2xl py-3 flex items-center justify-center btn-press"
+        style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
         onClick={onPasswordSubmit}
       >
-        <Text className="text-white font-medium">
+        <Text className="text-sm font-bold" style={{ color: COLOR.white }}>
           {mode === 'signin' ? '登录' : '注册'}
         </Text>
       </View>
 
-      <View
-        className="mt-4 py-2"
-        onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
-      >
-        <Text className="text-sm text-primary">
+      <View className="mt-4 py-1" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
+        <Text className="text-sm" style={{ color: COLOR.primary }}>
           {mode === 'signin' ? '还没有账号？立即注册' : '已有账号？立即登录'}
         </Text>
       </View>
 
-      <View className="w-full flex items-center gap-3 my-8">
-        <View className="flex-1 h-px" style={{ backgroundColor: '#FAD5CE' }} />
-        <Text className="text-xs text-muted-foreground">或</Text>
-        <View className="flex-1 h-px" style={{ backgroundColor: '#FAD5CE' }} />
+      {/* 分隔 */}
+      <View className="w-full flex items-center gap-3 my-7">
+        <View className="flex-1" style={{ height: '1px', backgroundColor: COLOR.border }} />
+        <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>或</Text>
+        <View className="flex-1" style={{ height: '1px', backgroundColor: COLOR.border }} />
       </View>
 
+      {/* 微信一键登录 */}
       <View
-        className="w-full bg-card rounded-xl py-3 flex items-center justify-center gap-2"
-        style={{ border: '2px solid #07C160' }}
+        className="w-full rounded-2xl py-3 flex items-center justify-center gap-2 btn-press"
+        style={{
+          backgroundColor: COLOR.white,
+          border: `2px solid ${COLOR.wechat}`,
+          boxShadow: SHADOW_CARD,
+        }}
         onClick={onWeappLogin}
       >
-        <View className="i-mdi-wechat w-5 h-5 text-wechat" />
-        <Text className="text-foreground font-medium">微信一键登录</Text>
+        <View
+          className="i-mdi-wechat"
+          style={{ width: '20px', height: '20px', color: COLOR.wechat }}
+        />
+        <Text className="text-sm font-bold" style={{ color: COLOR.wechat }}>
+          微信一键登录
+        </Text>
       </View>
 
       {/* 开发模式快捷登录 */}
       {IS_DEV && (
         <>
           <View className="w-full flex items-center gap-3 my-6">
-            <View className="flex-1 h-px" style={{ backgroundColor: '#FAD5CE' }} />
-            <Text className="text-xs text-muted-foreground">开发调试</Text>
-            <View className="flex-1 h-px" style={{ backgroundColor: '#FAD5CE' }} />
+            <View className="flex-1" style={{ height: '1px', backgroundColor: COLOR.border }} />
+            <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>开发调试</Text>
+            <View className="flex-1" style={{ height: '1px', backgroundColor: COLOR.border }} />
           </View>
           <View
-            className="w-full bg-secondary rounded-xl py-3 flex items-center justify-center"
+            className="w-full rounded-2xl py-3 flex items-center justify-center"
+            style={{ backgroundColor: COLOR.primarySoft }}
             onClick={() => useAuthStore.getState().devLogin()}
           >
-            <Text className="text-primary font-medium">免登录进入（开发模式）</Text>
+            <Text className="text-sm font-bold" style={{ color: COLOR.primary }}>
+              免登录进入（开发模式）
+            </Text>
           </View>
         </>
       )}

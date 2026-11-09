@@ -1,6 +1,6 @@
 [
   {
-    "content": "重绘精致 TabBar 图标（lucide线性图标，失败则 Python PIL 绘制）",
+    "content": "批1：TabBar 图标换奶油甜心主色 + AI 生成 3 张水彩插画 + 重写 app.css/ui.ts token",
     "id": "1",
     "priority": "high",
     "skills": [
@@ -9,7 +9,7 @@
     "status": "in_progress"
   },
   {
-    "content": "重写设计 token：柔雾玫瑰配色 + 渐变/阴影体系 + 新增 ui.ts 设计常量",
+    "content": "批2：新建 ProgressRing 大环组件 + 重写 CycleStatusCard/Calendar/SymptomForm",
     "id": "2",
     "priority": "high",
     "skills": [
@@ -18,7 +18,7 @@
     "status": "pending"
   },
   {
-    "content": "重写 CycleStatusCard：渐变主视觉卡 + 双半环进度环 + 数据并排",
+    "content": "批3：重写首页（大环主视觉）/记录页/我的页/登录页",
     "id": "3",
     "priority": "high",
     "skills": [
@@ -27,7 +27,7 @@
     "status": "pending"
   },
   {
-    "content": "重写 Calendar：今日胶囊高亮 + 经期色块 + 预测虚线样式",
+    "content": "批4：子页面换新 token：设置/症状记录/健康分析/知识科普/详情",
     "id": "4",
     "priority": "high",
     "skills": [
@@ -36,44 +36,8 @@
     "status": "pending"
   },
   {
-    "content": "重构首页：问候语轻头部 + 主视觉日历 + 图例 + 浮动按钮",
+    "content": "批5：validate + dev + 截图验收 + 迭代修复",
     "id": "5",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "pending"
-  },
-  {
-    "content": "重构记录页：胶囊选择器 + 分段控件升级",
-    "id": "6",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "pending"
-  },
-  {
-    "content": "重构我的页 + 登录页：渐变头部 + 情绪化设计",
-    "id": "7",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "pending"
-  },
-  {
-    "content": "子页面同语言升级：设置/症状记录/健康分析/知识科普",
-    "id": "8",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "pending"
-  },
-  {
-    "content": "validate + dev + 截图验收 + 迭代修复",
-    "id": "9",
     "priority": "high",
     "skills": [
       "taro-project"

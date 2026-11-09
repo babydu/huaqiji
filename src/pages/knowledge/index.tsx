@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { View, Text, ScrollView } from '@tarojs/components';
 import Taro from '@tarojs/taro';
+import { COLOR, GRADIENT_BUTTON, SHADOW_SOFT } from '@/lib/ui';
 
 const CATEGORIES = ['全部', '经期保健', '排卵知识', '情绪管理', '饮食健康'];
+
+const CATEGORY_STYLE: Record<string, { bg: string; color: string }> = {
+  经期保健: { bg: COLOR.primarySoft, color: COLOR.primary },
+  排卵知识: { bg: '#EFF5FD', color: '#6C9FDB' },
+  情绪管理: { bg: '#F3EEFA', color: '#9B7FC7' },
+  饮食健康: { bg: '#EAF7F0', color: '#4CAF8E' },
+};
 
 interface Article {
   id: string;
@@ -26,48 +34,99 @@ const ARTICLES: Article[] = [
 export default function KnowledgePage() {
   const [activeCategory, setActiveCategory] = useState('全部');
 
-  const filtered = activeCategory === '全部'
-    ? ARTICLES
-    : ARTICLES.filter(a => a.category === activeCategory);
+  const filtered =
+    activeCategory === '全部'
+      ? ARTICLES
+      : ARTICLES.filter((a) => a.category === activeCategory);
 
   return (
-    <View className="min-h-screen bg-background pb-6">
-      <View className="px-4 pt-4">
-        {/* Category tabs */}
+    <View className="min-h-screen page-gradient-head pb-6">
+      {/* 轻头部 */}
+      <View className="px-5 pt-5 pb-3">
+        <Text className="text-xl font-bold block" style={{ color: COLOR.foreground }}>
+          知识科普
+        </Text>
+        <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
+          了解你的身体，好好爱自己
+        </Text>
+      </View>
+
+      <View className="px-4 pt-1">
+        {/* 分类胶囊 */}
         <ScrollView scrollX className="mb-4 whitespace-nowrap">
           <View className="flex gap-2 pb-2">
-            {CATEGORIES.map(cat => (
-              <View
-                key={cat}
-                className={`px-4 py-2 rounded-full text-sm ${activeCategory === cat ? 'bg-primary text-white' : 'bg-card text-foreground border border-border'}`}
-                onClick={() => setActiveCategory(cat)}
-              >
-                <Text className={activeCategory === cat ? 'text-white text-sm' : 'text-foreground text-sm'}>{cat}</Text>
-              </View>
-            ))}
+            {CATEGORIES.map((cat) => {
+              const active = activeCategory === cat;
+              return (
+                <View
+                  key={cat}
+                  className="px-4 py-2 rounded-full btn-press"
+                  style={{
+                    background: active ? GRADIENT_BUTTON : COLOR.white,
+                    boxShadow: active ? SHADOW_SOFT : 'none',
+                    border: active ? 'none' : `1px solid ${COLOR.border}`,
+                  }}
+                  onClick={() => setActiveCategory(cat)}
+                >
+                  <Text
+                    className="text-sm"
+                    style={{
+                      color: active ? COLOR.white : COLOR.foreground,
+                      fontWeight: active ? 'bold' : 'normal',
+                    }}
+                  >
+                    {cat}
+                  </Text>
+                </View>
+              );
+            })}
           </View>
         </ScrollView>
 
-        {/* Article list */}
+        {/* 文章列表 */}
         <View className="space-y-3">
-          {filtered.map(article => (
-            <View
-              key={article.id}
-              className="bg-card rounded-xl p-4 border border-border flex gap-3"
-              onClick={() => Taro.navigateTo({ url: `/pages/knowledge-detail/index?id=${article.id}` })}
-            >
-              <View className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center shrink-0">
-                <View className={article.icon} style={{ width: '20px', height: '20px', color: '#E8726E' }} />
-              </View>
-              <View className="flex-1 min-w-0">
-                <Text className="text-sm font-bold text-foreground block mb-1">{article.title}</Text>
-                <Text className="text-xs text-muted-foreground line-clamp-2">{article.summary}</Text>
-                <View className="mt-2">
-                  <Text className="text-xs text-primary">{article.category}</Text>
+          {filtered.map((article) => {
+            const style = CATEGORY_STYLE[article.category] || CATEGORY_STYLE.经期保健;
+            return (
+              <View
+                key={article.id}
+                className="card-soft p-4 flex gap-3 btn-press"
+                onClick={() => Taro.navigateTo({ url: `/pages/knowledge-detail/index?id=${article.id}` })}
+              >
+                <View
+                  className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{ backgroundColor: style.bg }}
+                >
+                  <View
+                    className={article.icon}
+                    style={{ width: '20px', height: '20px', color: style.color }}
+                  />
+                </View>
+                <View className="flex-1 min-w-0">
+                  <Text
+                    className="text-sm font-bold block mb-1"
+                    style={{ color: COLOR.foreground }}
+                  >
+                    {article.title}
+                  </Text>
+                  <Text
+                    className="text-xs line-clamp-2"
+                    style={{ color: COLOR.mutedForeground }}
+                  >
+                    {article.summary}
+                  </Text>
+                  <View className="mt-2">
+                    <Text
+                      className="text-xs font-medium"
+                      style={{ color: style.color }}
+                    >
+                      {article.category}
+                    </Text>
+                  </View>
                 </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       </View>
     </View>

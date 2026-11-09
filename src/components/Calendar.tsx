@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { View, Text } from '@tarojs/components';
-import { getDayInfo, type CyclePhase } from '@/lib/cycle-utils';
+import { getDayInfo } from '@/lib/cycle-utils';
 import type { Cycle } from '@/api/cycles';
+import { COLOR, SHADOW_SOFT } from '@/lib/ui';
 
 interface CalendarProps {
   cycles: Cycle[];
@@ -26,15 +27,6 @@ function getMonthDays(year: number, month: number) {
   return days;
 }
 
-function getPhaseBg(phase: CyclePhase, isPeriod: boolean, isPredicted: boolean, isOvulation: boolean, isFertile: boolean, isSafe: boolean): string {
-  if (isPeriod) return 'bg-period';
-  if (isPredicted) return 'bg-predict';
-  if (isOvulation) return 'bg-ovulation';
-  if (isFertile) return 'bg-fertile';
-  if (isSafe) return 'bg-safe';
-  return '';
-}
-
 export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: CalendarProps) {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
@@ -44,7 +36,7 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
   const days = useMemo(() => getMonthDays(year, month), [year, month]);
 
   const dayInfos = useMemo(() => {
-    return days.map(d => {
+    return days.map((d) => {
       if (!d.isCurrentMonth) return { ...d, info: null };
       const info = getDayInfo(d.date, { cycles, avgCycleLength, avgPeriodLength });
       return { ...d, info };
@@ -52,58 +44,147 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
   }, [days, cycles, avgCycleLength, avgPeriodLength]);
 
   const prevMonth = () => {
-    if (month === 0) { setYear(year - 1); setMonth(11); }
-    else setMonth(month - 1);
+    if (month === 0) {
+      setYear(year - 1);
+      setMonth(11);
+    } else setMonth(month - 1);
   };
   const nextMonth = () => {
-    if (month === 11) { setYear(year + 1); setMonth(0); }
-    else setMonth(month + 1);
+    if (month === 11) {
+      setYear(year + 1);
+      setMonth(0);
+    } else setMonth(month + 1);
   };
 
   const monthLabel = `${year}年${month + 1}月`;
 
+  /** 计算某天的单元格样式（今日 > 经期 > 预测 > 排卵 > 易孕点） */
+  const getDayStyle = (date: string, info: ReturnType<typeof getDayInfo> | null) => {
+    const isToday = date === todayStr;
+    if (isToday) {
+      return {
+        circleStyle: {
+          backgroundColor: COLOR.primary,
+          boxShadow: SHADOW_SOFT,
+        } as Record<string, string>,
+        textStyle: { color: COLOR.white, fontWeight: 'bold' } as Record<string, string>,
+        dotColor: 'rgba(255, 255, 255, 0.9)',
+        dashed: false,
+      };
+    }
+    if (info?.isPeriod) {
+      return {
+        circleStyle: { backgroundColor: COLOR.period } as Record<string, string>,
+        textStyle: { color: COLOR.white, fontWeight: 'bold' } as Record<string, string>,
+        dotColor: '',
+        dashed: false,
+      };
+    }
+    if (info?.isPredictedPeriod) {
+      return {
+        circleStyle: { backgroundColor: COLOR.white } as Record<string, string>,
+        textStyle: { color: COLOR.primary, fontWeight: 'bold' } as Record<string, string>,
+        dotColor: '',
+        dashed: true,
+      };
+    }
+    if (info?.isOvulation) {
+      return {
+        circleStyle: { backgroundColor: COLOR.ovulation } as Record<string, string>,
+        textStyle: { color: COLOR.white, fontWeight: 'bold' } as Record<string, string>,
+        dotColor: '',
+        dashed: false,
+      };
+    }
+    if (info?.isFertile) {
+      return {
+        circleStyle: { backgroundColor: 'transparent' } as Record<string, string>,
+        textStyle: { color: COLOR.foreground } as Record<string, string>,
+        dotColor: COLOR.fertile,
+        dashed: false,
+      };
+    }
+    return {
+      circleStyle: { backgroundColor: 'transparent' } as Record<string, string>,
+      textStyle: { color: COLOR.foreground } as Record<string, string>,
+      dotColor: '',
+      dashed: false,
+    };
+  };
+
   return (
-    <View className="bg-card rounded-2xl p-4" style={{ border: '1px solid #FAD5CE' }}>
-      {/* Header */}
-      <View className="flex items-center justify-between mb-4">
-        <View className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFF0EC' }} onClick={prevMonth}>
-          <View className="i-lucide-chevron-left w-5 h-5" style={{ color: '#8B7070' }} />
+    <View className="card-soft px-4 pt-4 pb-3">
+      {/* 头部 */}
+      <View className="flex items-center justify-between mb-3">
+        <View
+          className="w-9 h-9 rounded-full flex items-center justify-center btn-press"
+          style={{ backgroundColor: COLOR.primarySoft }}
+          onClick={prevMonth}
+        >
+          <View
+            className="i-lucide-chevron-left"
+            style={{ width: '18px', height: '18px', color: COLOR.primary }}
+          />
         </View>
-        <Text className="text-foreground font-bold text-base">{monthLabel}</Text>
-        <View className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FFF0EC' }} onClick={nextMonth}>
-          <View className="i-lucide-chevron-right w-5 h-5" style={{ color: '#8B7070' }} />
+        <Text className="font-bold text-base" style={{ color: COLOR.foreground }}>
+          {monthLabel}
+        </Text>
+        <View
+          className="w-9 h-9 rounded-full flex items-center justify-center btn-press"
+          style={{ backgroundColor: COLOR.primarySoft }}
+          onClick={nextMonth}
+        >
+          <View
+            className="i-lucide-chevron-right"
+            style={{ width: '18px', height: '18px', color: COLOR.primary }}
+          />
         </View>
       </View>
 
-      {/* Weekday headers */}
-      <View className="flex mb-2">
-        {WEEKDAYS.map(w => (
+      {/* 星期头 */}
+      <View className="flex mb-1">
+        {WEEKDAYS.map((w) => (
           <View key={w} className="flex-1 text-center">
-            <Text className="text-xs font-medium" style={{ color: '#8B7070' }}>{w}</Text>
+            <Text className="text-xs font-medium" style={{ color: COLOR.mutedForeground }}>
+              {w}
+            </Text>
           </View>
         ))}
       </View>
 
-      {/* Days grid */}
+      {/* 日期网格 */}
       <View className="flex flex-wrap">
         {dayInfos.map((d, idx) => {
+          const style = d.isCurrentMonth && d.date ? getDayStyle(d.date, d.info) : null;
           const isToday = d.date === todayStr;
-          const bgClass = d.info ? getPhaseBg(d.info.phase, d.info.isPeriod, d.info.isPredictedPeriod, d.info.isOvulation, d.info.isFertile, d.info.isSafe) : '';
           return (
             <View
               key={idx}
               className="flex-1 flex items-center justify-center"
-              style={{ height: '44px' }}
+              style={{ height: '46px' }}
               onClick={() => d.isCurrentMonth && onDayTap?.(d.date)}
             >
-              {d.isCurrentMonth ? (
-                <View
-                  className={`w-9 h-9 rounded-full flex items-center justify-center ${bgClass} ${isToday ? 'ring-2 ring-primary' : ''}`}
-                  style={isToday && !bgClass ? { backgroundColor: '#FFF0EC' } : {}}
-                >
-                  <Text className={`text-sm ${isToday ? 'text-primary font-bold' : 'text-foreground'}`}>
-                    {d.day}
-                  </Text>
+              {d.isCurrentMonth && style ? (
+                <View className="flex flex-col items-center justify-center">
+                  <View
+                    className="w-9 h-9 rounded-full flex items-center justify-center"
+                    style={{
+                      ...style.circleStyle,
+                      border: style.dashed ? `2px dashed ${COLOR.predict}` : '2px solid transparent',
+                    }}
+                  >
+                    <Text className="text-sm" style={style.textStyle}>
+                      {d.day}
+                    </Text>
+                  </View>
+                  <View
+                    className="rounded-full mt-1"
+                    style={{
+                      width: '4px',
+                      height: '4px',
+                      backgroundColor: style.dotColor || 'transparent',
+                    }}
+                  />
                 </View>
               ) : (
                 <View className="w-9 h-9" />
@@ -113,23 +194,33 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
         })}
       </View>
 
-      {/* Legend */}
-      <View className="flex items-center justify-center gap-4 mt-3 pt-3" style={{ borderTop: '1px solid #FAD5CE' }}>
+      {/* 图例 */}
+      <View
+        className="flex items-center justify-center gap-3 mt-2 pt-3"
+        style={{ borderTop: `1px solid ${COLOR.border}` }}
+      >
         <View className="flex items-center gap-1">
-          <View className="w-3 h-3 rounded-full bg-period" />
-          <Text className="text-xs text-muted-foreground">经期</Text>
+          <View className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR.period }} />
+          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>经期</Text>
         </View>
         <View className="flex items-center gap-1">
-          <View className="w-3 h-3 rounded-full bg-predict" />
-          <Text className="text-xs text-muted-foreground">预测</Text>
+          <View
+            className="w-2 h-2 rounded-full"
+            style={{ border: `1.5px dashed ${COLOR.predict}`, boxSizing: 'border-box' }}
+          />
+          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>预测</Text>
         </View>
         <View className="flex items-center gap-1">
-          <View className="w-3 h-3 rounded-full bg-ovulation" />
-          <Text className="text-xs text-muted-foreground">排卵</Text>
+          <View className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR.ovulation }} />
+          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>排卵</Text>
         </View>
         <View className="flex items-center gap-1">
-          <View className="w-3 h-3 rounded-full bg-safe" />
-          <Text className="text-xs text-muted-foreground">安全期</Text>
+          <View className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR.fertile }} />
+          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>易孕</Text>
+        </View>
+        <View className="flex items-center gap-1">
+          <View className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR.primary }} />
+          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>今日</Text>
         </View>
       </View>
     </View>
