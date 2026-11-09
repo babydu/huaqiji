@@ -12,13 +12,13 @@ export default defineAppConfig({
   ],
   window: {
     backgroundTextStyle: 'light',
-    navigationBarBackgroundColor: '#FFF9F6',
+    navigationBarBackgroundColor: '#FBF9FE',
     navigationBarTitleText: '花期记',
     navigationBarTextStyle: 'black'
   },
   tabBar: {
-    color: '#C9AEB5',
-    selectedColor: '#E9567B',
+    color: '#A79FBC',
+    selectedColor: '#8B6EC4',
     backgroundColor: '#FFFFFF',
     borderStyle: 'white',
     list: [

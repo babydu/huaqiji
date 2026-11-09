@@ -11,9 +11,9 @@ import type { DailySymptom } from '@/api/symptoms';
 
 const CHIP_STYLES = {
   flow: { bg: COLOR.primarySoft, color: COLOR.primary },
-  pain: { bg: '#FFF4EC', color: '#E8965A' },
-  mood: { bg: '#EAF7F0', color: '#4CAF8E' },
-  temp: { bg: '#EFF5FD', color: '#6C9FDB' },
+  pain: { bg: '#F8F0E7', color: '#D9925E' },
+  mood: { bg: '#EAF5F0', color: '#5FB899' },
+  temp: { bg: '#EDF3FC', color: '#6E9FD8' },
 } as const;
 
 export default function RecordPage() {
@@ -193,7 +193,7 @@ export default function RecordPage() {
             <View
               className="px-3 py-1 rounded-full"
               style={{
-                backgroundColor: isInPeriod ? COLOR.primarySoft : '#F5F0EE',
+                backgroundColor: isInPeriod ? COLOR.primarySoft : '#F5F3F8',
               }}
             >
               <Text
@@ -249,11 +249,11 @@ export default function RecordPage() {
             <View className="flex items-center gap-2">
               <View
                 className="w-9 h-9 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: '#FFF4EC' }}
+                style={{ backgroundColor: '#F8F0E7' }}
               >
                 <View
                   className="i-lucide-clipboard-list"
-                  style={{ width: '18px', height: '18px', color: '#E8965A' }}
+                  style={{ width: '18px', height: '18px', color: '#D9925E' }}
                 />
               </View>
               <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>
@@ -296,11 +296,11 @@ export default function RecordPage() {
           <View className="flex items-center gap-2 mb-2">
             <View
               className="w-9 h-9 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: '#EFF5FD' }}
+              style={{ backgroundColor: '#EDF3FC' }}
             >
               <View
                 className="i-lucide-history"
-                style={{ width: '18px', height: '18px', color: '#6C9FDB' }}
+                style={{ width: '18px', height: '18px', color: '#6E9FD8' }}
               />
             </View>
             <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>

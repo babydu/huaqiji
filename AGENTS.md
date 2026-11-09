@@ -13,11 +13,12 @@
 - **API 层**：`api/cycles.ts`、`api/symptoms.ts`、`api/settings.ts`、`api/profile.ts`，所有 Supabase 调用集中在此
 - **组件层**：`Calendar`（月历视图）、`CycleStatusCard`（周期状态卡片）、`SymptomForm`（症状表单）
 - **工具函数**：`lib/cycle-utils.ts` 负责周期阶段计算、预测逻辑
-- **TabBar**：3 个页签（首页/记录/我的），图标为 `taro-lucide-tabbar` 生成的 lucide 线性 PNG（src/assets/tabbar/）
+- **TabBar**：3 个页签（首页/记录/我的），图标为 lucide 线性 PNG（src/assets/tabbar/，cairosvg 本地渲染）
+- **视觉主题**：薰衣草紫；色值中心为 src/app.css（CSS 语义 token）与 src/lib/ui.ts（渐变/阴影/COLOR/插画 CDN），页面点缀色直接写在 style 内联（eslint 仅禁 Tailwind 任意值类名，不禁 style 色值）
 
 ## What Didn't Work
 
-- `taro-lucide-tabbar` 图标下载曾因网络问题失败 → 重试即可成功；TabBar 已使用正式 lucide 线性图标，占位图方案已废弃
+- `taro-lucide-tabbar` 依赖外网下载，曾成功也曾连续 DOWNLOAD_ERROR → 稳定备选：读本地 `node_modules/@iconify-json/lucide/icons.json` 取 SVG path，用 cairosvg 渲染 PNG（tmp/gen-tabbar.py）
 - 沙箱实例重建后 H5 预览报 `error loading dynamically imported module`（`.vite/deps` 预构建缓存失效）→ 清除 `node_modules/.vite` 并重启 `pnpm run dev` 恢复
 - 小数值 Tailwind 类名（`h-1.5`、`py-1.5`、`py-2.5`、`py-3.5`）被 eslint 禁止 → 全部替换为整数类名
 - `process.env.NODE_ENV` 在 src 目录被 eslint 禁止 → 改用 Taro `defineConstants` 注入 `NODE_ENV` 常量

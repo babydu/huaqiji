@@ -7,9 +7,9 @@ const CATEGORIES = ['全部', '经期保健', '排卵知识', '情绪管理', '�
 
 const CATEGORY_STYLE: Record<string, { bg: string; color: string }> = {
   经期保健: { bg: COLOR.primarySoft, color: COLOR.primary },
-  排卵知识: { bg: '#EFF5FD', color: '#6C9FDB' },
-  情绪管理: { bg: '#F3EEFA', color: '#9B7FC7' },
-  饮食健康: { bg: '#EAF7F0', color: '#4CAF8E' },
+  排卵知识: { bg: '#EDF3FC', color: '#6E9FD8' },
+  情绪管理: { bg: '#EFE8FA', color: '#9B85D9' },
+  饮食健康: { bg: '#EAF5F0', color: '#5FB899' },
 };
 
 interface Article {

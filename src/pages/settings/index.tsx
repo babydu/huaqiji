@@ -134,11 +134,11 @@ export default function SettingsPage() {
           <View className="flex items-center gap-2 mb-4">
             <View
               className="w-9 h-9 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: '#EFF5FD' }}
+              style={{ backgroundColor: '#EDF3FC' }}
             >
               <View
                 className="i-lucide-bell"
-                style={{ width: '18px', height: '18px', color: '#6C9FDB' }}
+                style={{ width: '18px', height: '18px', color: '#6E9FD8' }}
               />
             </View>
             <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>
@@ -159,7 +159,7 @@ export default function SettingsPage() {
               style={{
                 width: '48px',
                 height: '28px',
-                backgroundColor: remind ? COLOR.primary : '#EFE5E2',
+                backgroundColor: remind ? COLOR.primary : '#E9E3F2',
                 transition: 'background-color 0.2s ease',
               }}
               onClick={() => setRemind(!remind)}
@@ -170,7 +170,7 @@ export default function SettingsPage() {
                   width: '22px',
                   height: '22px',
                   backgroundColor: COLOR.white,
-                  boxShadow: '0 1px 3px rgba(74, 53, 64, 0.2)',
+                  boxShadow: '0 1px 3px rgba(55, 48, 74, 0.2)',
                   transform: remind ? 'translateX(20px)' : 'translateX(0)',
                   transition: 'transform 0.2s ease',
                 }}

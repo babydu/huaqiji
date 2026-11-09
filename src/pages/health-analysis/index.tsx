@@ -59,9 +59,9 @@ export default function HealthAnalysisPage() {
     const variance =
       cycleLengths.reduce((sum, l) => sum + (l - avg) ** 2, 0) / cycleLengths.length;
     const stdDev = Math.sqrt(variance);
-    if (stdDev <= 2) return { label: '规律', color: '#4CAF8E', desc: '周期很稳定，继续保持' };
-    if (stdDev <= 4) return { label: '较规律', color: '#FFC069', desc: '轻微波动，属于正常范围' };
-    return { label: '不规律', color: '#F0617E', desc: '波动较大，持续观察或咨询医生' };
+    if (stdDev <= 2) return { label: '规律', color: '#5FB899', desc: '周期很稳定，继续保持' };
+    if (stdDev <= 4) return { label: '较规律', color: '#F0B95E', desc: '轻微波动，属于正常范围' };
+    return { label: '不规律', color: '#E05A7E', desc: '波动较大，持续观察或咨询医生' };
   }, [cycleLengths]);
 
   const symptomStats = useMemo(() => {

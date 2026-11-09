@@ -6,7 +6,7 @@
 /* 小程序页面容器高度设置，确保垂直居中生效 */
 page {
   height: 100%;
-  background: #FFF9F6;
+  background: #FBF9FE;
 }
 
 /* 首页 tips 滚动动画。@keyframes 无法写进 inline style，统一放到全局样式。 */
@@ -19,38 +19,38 @@ page {
   }
 }
 
-/* 奶油甜心 · 语义色 token，可通过 Tailwind 工具类（bg-primary / text-foreground 等）使用 */
+/* 薰衣草紫 · 语义色 token，可通过 Tailwind 工具类（bg-primary / text-foreground 等）使用 */
 :root,
 page {
-  --background: #FFF9F6;
-  --foreground: #4A3540;
+  --background: #FBF9FE;
+  --foreground: #37304A;
   --card: #FFFFFF;
-  --card-foreground: #4A3540;
+  --card-foreground: #37304A;
   --popover: #FFFFFF;
-  --popover-foreground: #4A3540;
-  --primary: #E9567B;
+  --popover-foreground: #37304A;
+  --primary: #8B6EC4;
   --primary-foreground: #FFFFFF;
-  --primary-soft: #FDEDF2;
-  --secondary: #FFF4EC;
-  --secondary-foreground: #8C6250;
-  --muted: #FDF0EA;
-  --muted-foreground: #B08E99;
-  --accent: #FFF0D6;
-  --accent-foreground: #B07B2E;
-  --destructive: #F45B5B;
+  --primary-soft: #F0EAFB;
+  --secondary: #F3EFF9;
+  --secondary-foreground: #6E5FA8;
+  --muted: #F2EEF8;
+  --muted-foreground: #9C94B0;
+  --accent: #EFE9FB;
+  --accent-foreground: #7A5BB5;
+  --destructive: #E05252;
   --destructive-foreground: #FFFFFF;
-  --border: #FBE7E2;
-  --input: #FBE7E2;
-  --ring: #E9567B;
+  --border: #ECE5F6;
+  --input: #ECE5F6;
+  --ring: #8B6EC4;
   --radius: 16px;
   --wechat: #07c160;
 
   /* 周期状态色 */
-  --period: #F0617E;
-  --predict: #FCC9D6;
-  --ovulation: #85B8F5;
-  --safe: #8AD6A8;
-  --fertile: #FFB86B;
+  --period: #E05A7E;
+  --predict: #D9C8F0;
+  --ovulation: #6E9FD8;
+  --safe: #7FC9A3;
+  --fertile: #E8A45C;
 
   /* Tailwind v4 运行时变量（shadow / ring 工具类依赖） */
   --tw-shadow: 0 0 #0000;
@@ -102,16 +102,16 @@ page {
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* 页面级渐变底（奶油甜心：顶部蜜桃晕 → 奶油白） */
+/* 页面级渐变底（薰衣草紫：顶部紫晕 → 米白） */
 .page-gradient-head {
-  background: linear-gradient(175deg, #FDEDF2 0%, rgba(253, 237, 242, 0) 30%), #FFF9F6;
+  background: linear-gradient(175deg, #F0EAFB 0%, rgba(240, 234, 251, 0) 30%), #FBF9FE;
 }
 
 /* 卡片基础类：统一圆角 + 柔和投影 */
 .card-soft {
   background: #FFFFFF;
   border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(233, 86, 123, 0.08), 0 1px 3px rgba(74, 53, 64, 0.04);
+  box-shadow: 0 4px 16px rgba(139, 110, 196, 0.1), 0 1px 3px rgba(55, 48, 74, 0.04);
 }
 
 /* 主按钮按压反馈（H5 :active 可用；小程序端接受无反馈降级） */
