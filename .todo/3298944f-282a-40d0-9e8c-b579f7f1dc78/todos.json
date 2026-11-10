@@ -1,7 +1,17 @@
 [
   {
-    "content": "批1：生成 9 张主题插画（sage/blue/amber）+ 参数化渲染 5 套主题 TabBar 图标 30 张",
-    "id": "1",
+    "content": "确认/创建 avatars bucket 与 Storage RLS 策略",
+    "id": "p1",
+    "priority": "high",
+    "skills": [
+      "taro-project",
+      "meoo-cloud"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "新建 profile-edit 页（微信头像 chooseAvatar/相册上传/type=nickname 昵称/保存）+ 路由注册 + app.css 原生按钮重置",
+    "id": "p2",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -9,8 +19,8 @@
     "status": "completed"
   },
   {
-    "content": "批2：新建 themes.ts（5 套主题定义）+ theme-store（切换/持久化/原生同步）+ app.css 主题 class",
-    "id": "2",
+    "content": "profile 页接线：profiles 数据展示头像/昵称 + 编辑资料入口",
+    "id": "p3",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -18,17 +28,8 @@
     "status": "completed"
   },
   {
-    "content": "批3：12 个引用文件改 useTheme + 9 页根 class + 主题选择页 + 我的页入口 + 路由 + 删 ui.ts（validate 双绿）",
-    "id": "3",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "批4：dev 重启 + 截图验收（含切主题/深色专项）",
-    "id": "4",
+    "content": "validate + dev 重启（app.config.ts 变更）+ 截图与自动化验收 + 测试数据清理",
+    "id": "p4",
     "priority": "high",
     "skills": [
       "taro-project"

@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
-import { View, Text } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import { useEffect, useState } from 'react';
+import { View, Text, Image } from '@tarojs/components';
+import Taro, { useDidShow } from '@tarojs/taro';
 import { useAuthStore } from '@/store/auth-store';
+import { getProfile } from '@/api/profile';
 import { useCycleStore } from '@/store/cycle-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
@@ -13,6 +14,16 @@ export default function ProfilePage() {
   const { user, loaded: authLoaded, signOut } = useAuthStore();
 
   const menuItems = [
+    {
+      key: 'profile-edit',
+      label: '编辑资料',
+      desc: '设置头像与昵称',
+      icon: 'i-lucide-user-pen',
+      bg: COLOR.primarySoft,
+      color: COLOR.primary,
+      needAuth: true,
+      url: '/pages/profile-edit/index',
+    },
     {
       key: 'analysis',
       label: '健康分析',
@@ -57,12 +68,32 @@ export default function ProfilePage() {
   const { items: cycles, loaded: cyclesLoaded, fetch: fetchCycles } = useCycleStore();
   const { fetch: fetchSettings } = useSettingsStore();
 
+  const [profileMeta, setProfileMeta] = useState<{ nickname: string | null; avatarUrl: string | null }>({
+    nickname: null,
+    avatarUrl: null,
+  });
+
+  /* profiles 行的昵称/头像（编辑资料页保存返回后经 useDidShow 刷新） */
+  const fetchProfile = () => {
+    if (!user) return;
+    getProfile(user.id)
+      .then((profile) => {
+        setProfileMeta({ nickname: profile?.nickname ?? null, avatarUrl: profile?.avatar_url ?? null });
+      })
+      .catch(() => undefined);
+  };
+
   useEffect(() => {
     if (user) {
       fetchCycles();
       fetchSettings();
+      fetchProfile();
     }
   }, [user]);
+
+  useDidShow(() => {
+    if (user) fetchProfile();
+  });
 
   const handleLogin = () => {
     if (IS_DEV) {
@@ -89,7 +120,7 @@ export default function ProfilePage() {
   };
 
   const meta = user?.user_metadata ?? {};
-  const nickname = (meta as any).nickname || (meta as any).username || '微信用户';
+  const nickname = profileMeta.nickname || (meta as any).username || '微信用户';
   const avatarChar = nickname.slice(0, 1).toUpperCase();
 
   const cycleCount = cycles.length;
@@ -124,17 +155,24 @@ export default function ProfilePage() {
       >
         {user ? (
           <>
-            <View className="flex items-center gap-3">
+            <View
+              className="flex items-center gap-3 btn-press"
+              onClick={() => Taro.navigateTo({ url: '/pages/profile-edit/index' })}
+            >
               <View
-                className="w-14 h-14 rounded-full flex items-center justify-center"
+                className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center"
                 style={{
                   backgroundColor: 'rgba(255, 255, 255, 0.25)',
                   border: '2px solid rgba(255, 255, 255, 0.5)',
                 }}
               >
-                <Text className="text-xl font-bold" style={{ color: COLOR.white }}>
-                  {avatarChar}
-                </Text>
+                {profileMeta.avatarUrl ? (
+                  <Image className="w-full h-full" src={profileMeta.avatarUrl} mode="aspectFill" />
+                ) : (
+                  <Text className="text-xl font-bold" style={{ color: COLOR.white }}>
+                    {avatarChar}
+                  </Text>
+                )}
               </View>
               <View className="flex-1">
                 <Text className="text-lg font-bold block" style={{ color: COLOR.white }}>

@@ -127,6 +127,19 @@ page {
   opacity: 0.92;
 }
 
+/* 微信原生能力按钮重置（open-type=chooseAvatar 必须挂在原生 Button 上，清除默认样式） */
+.btn-plain {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  line-height: inherit;
+  font-size: inherit;
+  border-radius: 0;
+}
+.btn-plain::after {
+  border: none;
+}
+
 /* ---------- 主题覆盖层：挂各页面根 View，子树内语义类与公共类全部跟随 ---------- */
 
 /* 鼠尾草绿 */
