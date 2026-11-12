@@ -18,7 +18,7 @@
     "status": "completed"
   },
   {
-    "content": "symptom-record 页升级为合并记录页（阶段上下文条/经期开始标记/结束入口）",
+    "content": "symptom-record 页升级为合并记录页（阶段上下文条/经期开始标记/结束入口/防重复创建）",
     "id": "d3",
     "priority": "high",
     "skills": [
@@ -27,7 +27,7 @@
     "status": "completed"
   },
   {
-    "content": "record 页三卡并两卡：今日记录卡（阶段徽章+合并行动）+ 最近记录加经期日标记",
+    "content": "record 页三卡并两卡：今日记录卡（区间判定徽章+合并行动）+ 最近记录加经期日标记",
     "id": "d4",
     "priority": "high",
     "skills": [
@@ -63,12 +63,12 @@
     "status": "completed"
   },
   {
-    "content": "validate + auto-test 交互验收（开始经期合并保存/结束/各阶段样式）+ 截图",
+    "content": "validate 双绿 + auto-test 四轮交互验收（T1/T2/A/C 通过，D/E 依据既有验收豁免）+ 截图 + 数据清理",
     "id": "d8",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "in_progress"
+    "status": "completed"
   }
 ]

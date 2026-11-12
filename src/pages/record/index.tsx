@@ -183,18 +183,23 @@ export default function RecordPage() {
     </View>
   ) : null;
 
-  /* 今日记录卡右上角阶段徽章 */
-  const badgeColor = isInPeriod ? COLOR.period : phaseStyle.color;
-  const badgeLabel = isInPeriod ? `经期 · 第 ${periodDays} 天` : phaseStyle.label || '今日';
-  const badgeIcon = isInPeriod ? 'i-lucide-droplet' : phaseStyle.icon;
-
-  /* 某日期是否处于经期内及第几天（用于最近记录标记） */
+  /* 某日期是否处于经期内及第几天（区间判定，与日历/首页一致） */
   const periodDayOf = (dateStr: string) => {
     const c = cycles.find((x) => x.start_date <= dateStr && (!x.end_date || x.end_date >= dateStr));
     return c
       ? Math.round((new Date(dateStr).getTime() - new Date(c.start_date).getTime()) / 86400000) + 1
       : null;
   };
+
+  /* 今日记录卡右上角阶段徽章：今天处于经期区间一律显示「经期 · 第 N 天」，
+     避免周期对象已标记结束但当天仍在经期区间时徽章退化成纯阶段名 */
+  const todayPeriodDay = periodDayOf(todayStr);
+  const badgeIsPeriod = todayInfo.isPeriod;
+  const badgeColor = badgeIsPeriod ? COLOR.period : phaseStyle.color;
+  const badgeLabel = badgeIsPeriod
+    ? `经期 · 第 ${todayPeriodDay ?? 1} 天`
+    : phaseStyle.label || '今日';
+  const badgeIcon = badgeIsPeriod ? 'i-lucide-droplet' : phaseStyle.icon;
 
   if (!authLoaded || !cyclesLoaded) {
     return (
@@ -294,24 +299,26 @@ export default function RecordPage() {
               <View
                 className="w-full py-3 rounded-2xl flex items-center justify-center gap-1 btn-press"
                 style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
-                onClick={() => goTodayRecord(true)}
+                onClick={() => goTodayRecord(!badgeIsPeriod)}
               >
                 <View
-                  className="i-lucide-play"
+                  className={badgeIsPeriod ? 'i-lucide-notebook-pen' : 'i-lucide-play'}
                   style={{ width: '14px', height: '14px', color: COLOR.white }}
                 />
                 <Text className="text-sm font-bold" style={{ color: COLOR.white }}>
-                  开始经期并记录
+                  {badgeIsPeriod ? '记录今日症状' : '开始经期并记录'}
                 </Text>
               </View>
-              <View
-                className="flex items-center justify-center mt-3 btn-press"
-                onClick={() => goTodayRecord(false)}
-              >
-                <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
-                  只记今日状态，不标记经期
-                </Text>
-              </View>
+              {!badgeIsPeriod && (
+                <View
+                  className="flex items-center justify-center mt-3 btn-press"
+                  onClick={() => goTodayRecord(false)}
+                >
+                  <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                    只记今日状态，不标记经期
+                  </Text>
+                </View>
+              )}
             </View>
           )}
         </View>

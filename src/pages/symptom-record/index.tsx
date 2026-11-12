@@ -71,10 +71,14 @@ export default function SymptomRecordPage() {
   const periodCycle = cycles.find((c) => c.start_date <= date && (!c.end_date || c.end_date >= date));
   const periodDay = periodCycle ? daysBetween(periodCycle.start_date, date) + 1 : null;
   const activeCycle = cycles.find((c) => !c.end_date);
-  const canMarkPeriodStart = isToday && !activeCycle;
+  /* 仅今天、无进行中周期、且今天尚未落在任何经期区间时才允许标记开始
+     （防止当天已结束的经期被重复创建周期） */
+  const canMarkPeriodStart = isToday && !activeCycle && !periodCycle;
   const contextLabel = periodDay
     ? `经期第 ${periodDay} 天 · 经期中`
     : phaseStyle.label || '记录身体的小信号';
+  /* unknown 阶段用主题色提亮，避免灰底太淡不易识别 */
+  const contextColor = dayInfo.phase === 'unknown' ? COLOR.primary : phaseStyle.color;
 
   const handleSave = async (data: {
     flow_level?: string;
@@ -146,15 +150,15 @@ export default function SymptomRecordPage() {
         <View
           className="flex items-center gap-2 px-4 py-3 rounded-2xl mb-4"
           style={{
-            backgroundColor: hexToRgba(phaseStyle.color, 0.1),
-            border: `1px solid ${hexToRgba(phaseStyle.color, 0.22)}`,
+            backgroundColor: hexToRgba(contextColor, 0.1),
+            border: `1px solid ${hexToRgba(contextColor, 0.22)}`,
           }}
         >
           <View
             className={phaseStyle.icon}
-            style={{ width: '16px', height: '16px', color: phaseStyle.color, flexShrink: 0 }}
+            style={{ width: '16px', height: '16px', color: contextColor, flexShrink: 0 }}
           />
-          <Text className="text-xs font-bold flex-shrink-0" style={{ color: phaseStyle.color }}>
+          <Text className="text-xs font-bold flex-shrink-0" style={{ color: contextColor }}>
             {contextLabel}
           </Text>
           <Text className="text-xs flex-1 text-right" style={{ color: COLOR.mutedForeground }}>
