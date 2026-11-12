@@ -76,22 +76,14 @@ export function getDayInfo(
       return { date, phase: 'ovulation', isPeriod: false, isPredictedPeriod: false, isOvulation: false, isFertile: true, isSafe: false };
     }
 
-    // Safe period: between period end and fertile window, or after fertile window until next period
+    // 卵泡期：经期结束到易孕窗口开始（日历法上属相对安全期）
     const latestEnd = latest.end_date || addDays(latest.start_date, avgPeriodLength - 1);
     if (date > latestEnd && date < fertileStart) {
-      return { date, phase: 'safe', isPeriod: false, isPredictedPeriod: false, isOvulation: false, isFertile: false, isSafe: true };
+      return { date, phase: 'follicular', isPeriod: false, isPredictedPeriod: false, isOvulation: false, isFertile: false, isSafe: true };
     }
+    // 黄体期：易孕窗口结束到下次预测经期开始（同样属相对安全期）
     if (date > fertileEnd && date < predictedStart) {
-      return { date, phase: 'safe', isPeriod: false, isPredictedPeriod: false, isOvulation: false, isFertile: false, isSafe: true };
-    }
-
-    // Follicular phase: between period end and ovulation
-    if (date > latestEnd && date < ovulationDate) {
-      return { date, phase: 'follicular', isPeriod: false, isPredictedPeriod: false, isOvulation: false, isFertile: false, isSafe: false };
-    }
-    // Luteal phase: after ovulation until next predicted period
-    if (date > ovulationDate && date < predictedStart) {
-      return { date, phase: 'luteal', isPeriod: false, isPredictedPeriod: false, isOvulation: false, isFertile: false, isSafe: false };
+      return { date, phase: 'luteal', isPeriod: false, isPredictedPeriod: false, isOvulation: false, isFertile: false, isSafe: true };
     }
   }
 
@@ -106,6 +98,83 @@ export function getPhaseLabel(phase: CyclePhase): string {
     case 'luteal': return '黄体期';
     case 'safe': return '安全期';
     default: return '';
+  }
+}
+
+/**
+ * 阶段视觉映射：每个周期阶段绑定一个语义色与渐变（色值跨主题恒定，
+ * 形成稳定的「阶段色彩语言」），unknown/黄体回退主题 hero 渐变。
+ */
+export interface PhaseStyle {
+  label: string;
+  icon: string;
+  color: string;
+  /** 状态卡整体渐变 */
+  gradient: string;
+  /** 阶段贴心语 */
+  tagline: string;
+}
+
+/** #RRGGBB → rgba()，用于阶段色的浅底/描边派生（深浅主题自适应） */
+export function hexToRgba(hex: string, alpha: number): string {
+  const normalized = hex.replace('#', '');
+  return `rgba(${parseInt(normalized.slice(0, 2), 16)}, ${parseInt(normalized.slice(2, 4), 16)}, ${parseInt(normalized.slice(4, 6), 16)}, ${alpha})`;
+}
+
+export function getPhaseStyle(
+  phase: CyclePhase,
+  mutedForeground: string,
+  heroGradient: string,
+): PhaseStyle {
+  switch (phase) {
+    case 'period':
+      return {
+        label: getPhaseLabel(phase),
+        icon: 'i-lucide-droplet',
+        color: '#E05A7E',
+        gradient: 'linear-gradient(140deg, #E77A98 0%, #E05A7E 48%, #C24B6A 100%)',
+        tagline: '多休息，多喝热水，好好爱自己',
+      };
+    case 'follicular':
+      return {
+        label: getPhaseLabel(phase),
+        icon: 'i-lucide-sprout',
+        color: '#E8A45C',
+        gradient: 'linear-gradient(140deg, #EFB87E 0%, #E8A45C 48%, #D18C46 100%)',
+        tagline: '元气回升，适合安排点轻运动',
+      };
+    case 'ovulation':
+      return {
+        label: getPhaseLabel(phase),
+        icon: 'i-lucide-sparkles',
+        color: '#6E9FD8',
+        gradient: 'linear-gradient(140deg, #86AEDE 0%, #6E9FD8 48%, #5A89BE 100%)',
+        tagline: '身体信号比较活跃，留意自己的感受',
+      };
+    case 'luteal':
+      return {
+        label: getPhaseLabel(phase),
+        icon: 'i-lucide-moon',
+        color: '#A48BC9',
+        gradient: 'linear-gradient(140deg, #B49DD6 0%, #A48BC9 48%, #8F73B4 100%)',
+        tagline: '情绪可能有些波动，这很正常',
+      };
+    case 'safe':
+      return {
+        label: getPhaseLabel(phase),
+        icon: 'i-lucide-leaf',
+        color: '#7FC9A3',
+        gradient: 'linear-gradient(140deg, #93D3AE 0%, #7FC9A3 48%, #63AF8A 100%)',
+        tagline: '平稳的日子，保持好心情',
+      };
+    default:
+      return {
+        label: '待记录',
+        icon: 'i-lucide-circle-dashed',
+        color: mutedForeground,
+        gradient: heroGradient,
+        tagline: '记录一次经期，解锁智能预测',
+      };
   }
 }
 

@@ -6,7 +6,7 @@ import { CycleStatusCard } from '@/components/CycleStatusCard';
 import { useCycleStore } from '@/store/cycle-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useSettingsStore } from '@/store/settings-store';
-import { getDayInfo, daysBetween } from '@/lib/cycle-utils';
+import { getDayInfo, getPhaseStyle, hexToRgba, daysBetween } from '@/lib/cycle-utils';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
 import { useTheme } from '@/store/theme-store';
@@ -34,7 +34,7 @@ function formatMonthDay(dateStr: string | null | undefined) {
 }
 
 export default function IndexPage() {
-  const { COLOR, ILLUSTRATION, themeKey } = useTheme();
+  const { COLOR, GRADIENT_HERO, GRADIENT_BUTTON, SHADOW_SOFT, ILLUSTRATION, themeKey } = useTheme();
   const { user, loaded: authLoaded } = useAuthStore();
   const {
     items: cycles,
@@ -45,33 +45,6 @@ export default function IndexPage() {
     getOvulationDate,
   } = useCycleStore();
   const { data: settings, fetch: fetchSettings } = useSettingsStore();
-
-  const quickActions = [
-    {
-      key: 'period',
-      label: '记录经期',
-      icon: 'i-lucide-droplets',
-      bg: COLOR.primarySoft,
-      color: COLOR.primary,
-      isTab: true,
-    },
-    {
-      key: 'symptom',
-      label: '记录症状',
-      icon: 'i-lucide-clipboard-list',
-      bg: '#F8F0E7',
-      color: '#D9925E',
-      isTab: false,
-    },
-    {
-      key: 'analysis',
-      label: '健康分析',
-      icon: 'i-lucide-bar-chart-3',
-      bg: '#EAF5F0',
-      color: '#5FB899',
-      isTab: false,
-    },
-  ];
 
   useEffect(() => {
     if (authLoaded && !user) {
@@ -109,19 +82,60 @@ export default function IndexPage() {
     return daysBetween(latest.start_date, today) + 1;
   }, [cycles]);
 
-  const handleQuickAction = (key: string, isTab: boolean) => {
-    if (key === 'period') {
-      if (isTab) Taro.switchTab({ url: '/pages/record/index' });
-      return;
+  /* 阶段感知的今日行动卡：按当前周期阶段给出最该做的一件事 */
+  const actionCard = useMemo(() => {
+    const fallback = {
+      icon: 'i-lucide-flower',
+      title: '记录第一次经期',
+      desc: '从今天开始，读懂自己的周期节奏',
+      cta: '开始记录',
+      color: COLOR.primary,
+      markPeriod: true,
+    };
+    if (currentPhase.phase === 'unknown') return fallback;
+    const style = getPhaseStyle(currentPhase.phase, COLOR.mutedForeground, GRADIENT_HERO);
+    if (currentPhase.isPeriod) {
+      return {
+        icon: style.icon,
+        title: cycleDay ? `经期第 ${cycleDay} 天` : '经期中',
+        desc: style.tagline,
+        cta: '记录今天',
+        color: style.color,
+        markPeriod: false,
+      };
     }
-    if (key === 'symptom') {
-      const today = new Date().toISOString().split('T')[0];
-      Taro.navigateTo({ url: `/pages/symptom-record/index?date=${today}` });
-      return;
+    const daysUntil = prediction?.daysUntil;
+    if (
+      currentPhase.isPredictedPeriod ||
+      (daysUntil !== null && daysUntil !== undefined && daysUntil <= 2)
+    ) {
+      return {
+        icon: style.icon,
+        title: '经期将至',
+        desc:
+          daysUntil !== null && daysUntil !== undefined
+            ? `预计 ${daysUntil} 天后来访，提前做好准备`
+            : style.tagline,
+        cta: '记录今日状态',
+        color: style.color,
+        markPeriod: false,
+      };
     }
-    if (key === 'analysis') {
-      Taro.navigateTo({ url: '/pages/health-analysis/index' });
-    }
+    return {
+      icon: style.icon,
+      title: style.label,
+      desc: style.tagline,
+      cta: '记录今日状态',
+      color: style.color,
+      markPeriod: false,
+    };
+  }, [currentPhase, cycleDay, prediction, COLOR.mutedForeground, GRADIENT_HERO]);
+
+  const goTodayRecord = (markPeriod: boolean) => {
+    const today = new Date().toISOString().split('T')[0];
+    Taro.navigateTo({
+      url: `/pages/symptom-record/index?date=${today}${markPeriod ? '&markPeriod=1' : ''}`,
+    });
   };
 
   if (!authLoaded || !loaded) {
@@ -155,6 +169,7 @@ export default function IndexPage() {
         {/* 主视觉：周期状态卡 */}
         <CycleStatusCard
           phase={currentPhase.phase}
+          isPredicted={currentPhase.isPredictedPeriod}
           daysUntilNext={prediction?.daysUntil ?? null}
           cycleDay={cycleDay}
           avgCycleLength={avgCycleLength}
@@ -171,28 +186,36 @@ export default function IndexPage() {
           }}
         />
 
-        {/* 快捷操作 */}
-        <View className="flex gap-3">
-          {quickActions.map((action) => (
+        {/* 今日行动卡 */}
+        <View
+          className="card-soft p-4 flex items-center gap-3 btn-press"
+          onClick={() => goTodayRecord(actionCard.markPeriod)}
+        >
+          <View
+            className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
+            style={{ backgroundColor: hexToRgba(actionCard.color, 0.14) }}
+          >
             <View
-              key={action.key}
-              className="flex-1 card-soft p-4 flex flex-col items-center gap-2 btn-press"
-              onClick={() => handleQuickAction(action.key, action.isTab)}
-            >
-              <View
-                className="w-10 h-10 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: action.bg }}
-              >
-                <View
-                  className={action.icon}
-                  style={{ width: '20px', height: '20px', color: action.color }}
-                />
-              </View>
-              <Text className="text-xs font-medium" style={{ color: COLOR.foreground }}>
-                {action.label}
-              </Text>
-            </View>
-          ))}
+              className={actionCard.icon}
+              style={{ width: '20px', height: '20px', color: actionCard.color }}
+            />
+          </View>
+          <View className="flex-1">
+            <Text className="text-sm font-bold block" style={{ color: COLOR.foreground }}>
+              {actionCard.title}
+            </Text>
+            <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
+              {actionCard.desc}
+            </Text>
+          </View>
+          <View
+            className="px-4 py-2 rounded-full flex-shrink-0"
+            style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
+          >
+            <Text className="text-xs font-bold" style={{ color: COLOR.white }}>
+              {actionCard.cta}
+            </Text>
+          </View>
         </View>
 
         {/* 免责声明 */}

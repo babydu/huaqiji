@@ -3,14 +3,16 @@ import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useCycleStore } from '@/store/cycle-store';
 import { useSymptomStore } from '@/store/symptom-store';
+import { useSettingsStore } from '@/store/settings-store';
 import { useAuthStore } from '@/store/auth-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
+import { getDayInfo, getPhaseStyle, hexToRgba } from '@/lib/cycle-utils';
 import { useTheme } from '@/store/theme-store';
 import type { DailySymptom } from '@/api/symptoms';
 
 export default function RecordPage() {
-  const { GRADIENT_BUTTON, SHADOW_SOFT, COLOR, themeKey } = useTheme();
+  const { GRADIENT_BUTTON, SHADOW_SOFT, COLOR, GRADIENT_HERO, themeKey } = useTheme();
   const { user, loaded: authLoaded } = useAuthStore();
 
   const CHIP_STYLES = {
@@ -19,6 +21,7 @@ export default function RecordPage() {
     mood: { bg: '#EAF5F0', color: '#5FB899' },
     temp: { bg: '#EDF3FC', color: '#6E9FD8' },
   } as const;
+
   const {
     items: cycles,
     loaded: cyclesLoaded,
@@ -26,7 +29,9 @@ export default function RecordPage() {
     add: addCycle,
     update: updateCycle,
     getLatestCycle,
+    getAverageCycleLength,
   } = useCycleStore();
+  const { data: settings, fetch: fetchSettings } = useSettingsStore();
   const { items: recentSymptoms, fetchRecent } = useSymptomStore();
 
   const [isInPeriod, setIsInPeriod] = useState(false);
@@ -38,6 +43,7 @@ export default function RecordPage() {
       if (IS_DEV) {
         fetchCycles();
         fetchRecent(7);
+        fetchSettings();
         return;
       }
       redirectToLogin('/pages/record/index');
@@ -46,6 +52,7 @@ export default function RecordPage() {
     if (user) {
       fetchCycles();
       fetchRecent(7);
+      fetchSettings();
     }
   }, [authLoaded, user]);
 
@@ -96,6 +103,17 @@ export default function RecordPage() {
   };
 
   const todayStr = new Date().toISOString().split('T')[0];
+  const goTodayRecord = (markPeriod = false) => {
+    Taro.navigateTo({
+      url: `/pages/symptom-record/index?date=${todayStr}${markPeriod ? '&markPeriod=1' : ''}`,
+    });
+  };
+
+  const avgCycleLength = getAverageCycleLength();
+  const avgPeriodLength = settings?.default_period_days || 5;
+  const todayInfo = getDayInfo(todayStr, { cycles, avgCycleLength, avgPeriodLength });
+  const phaseStyle = getPhaseStyle(todayInfo.phase, COLOR.mutedForeground, GRADIENT_HERO);
+
   const todaySymptom = recentSymptoms.find((s) => s.record_date === todayStr);
 
   const flowLabel = (v: string | null) => {
@@ -153,6 +171,31 @@ export default function RecordPage() {
     }
   }
 
+  const chipsNode = todayChips.length > 0 ? (
+    <View className="flex gap-2 flex-wrap mb-4">
+      {todayChips.map((chip) => (
+        <View key={chip.key} className="rounded-full px-3 py-2" style={{ backgroundColor: chip.bg }}>
+          <Text className="text-xs font-medium" style={{ color: chip.color }}>
+            {chip.text}
+          </Text>
+        </View>
+      ))}
+    </View>
+  ) : null;
+
+  /* 今日记录卡右上角阶段徽章 */
+  const badgeColor = isInPeriod ? COLOR.period : phaseStyle.color;
+  const badgeLabel = isInPeriod ? `经期 · 第 ${periodDays} 天` : phaseStyle.label || '今日';
+  const badgeIcon = isInPeriod ? 'i-lucide-droplet' : phaseStyle.icon;
+
+  /* 某日期是否处于经期内及第几天（用于最近记录标记） */
+  const periodDayOf = (dateStr: string) => {
+    const c = cycles.find((x) => x.start_date <= dateStr && (!x.end_date || x.end_date >= dateStr));
+    return c
+      ? Math.round((new Date(dateStr).getTime() - new Date(c.start_date).getTime()) / 86400000) + 1
+      : null;
+  };
+
   if (!authLoaded || !cyclesLoaded) {
     return (
       <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
@@ -174,121 +217,102 @@ export default function RecordPage() {
       </View>
 
       <View className="px-4 space-y-4">
-        {/* 经期记录主卡 */}
+        {/* 今日记录卡：经期状态 + 当日症状合并 */}
         <View className="card-soft p-5">
           <View className="flex items-center justify-between mb-4">
             <View className="flex items-center gap-2">
               <View
                 className="w-9 h-9 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: COLOR.primarySoft }}
+                style={{
+                  backgroundColor: isInPeriod ? hexToRgba(COLOR.period, 0.12) : COLOR.primarySoft,
+                }}
               >
                 <View
                   className="i-lucide-droplets"
-                  style={{ width: '18px', height: '18px', color: COLOR.primary }}
+                  style={{ width: '18px', height: '18px', color: isInPeriod ? COLOR.period : COLOR.primary }}
                 />
               </View>
               <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>
-                经期记录
+                今日记录
               </Text>
             </View>
             <View
-              className="px-3 py-1 rounded-full"
-              style={{
-                backgroundColor: isInPeriod ? COLOR.primarySoft : '#F5F3F8',
-              }}
+              className="flex items-center gap-1 px-3 py-1 rounded-full"
+              style={{ backgroundColor: hexToRgba(badgeColor, 0.12) }}
             >
-              <Text
-                className="text-xs font-medium"
-                style={{ color: isInPeriod ? COLOR.primary : COLOR.mutedForeground }}
-              >
-                {isInPeriod ? '进行中' : '未开始'}
+              <View className={badgeIcon} style={{ width: '12px', height: '12px', color: badgeColor }} />
+              <Text className="text-xs font-bold" style={{ color: badgeColor }}>
+                {badgeLabel}
               </Text>
             </View>
           </View>
 
           {isInPeriod ? (
             <View>
-              <Text className="text-sm block mb-4" style={{ color: COLOR.mutedForeground }}>
+              <Text className="text-sm block mb-3" style={{ color: COLOR.mutedForeground }}>
                 经期开始于 {periodStart}，已温柔陪伴{' '}
-                <Text className="font-bold" style={{ color: COLOR.primary }}>{periodDays}</Text> 天
+                <Text className="font-bold" style={{ color: COLOR.period }}>{periodDays}</Text> 天
               </Text>
-              <View
-                className="w-full py-3 rounded-2xl flex items-center justify-center btn-press"
-                style={{ backgroundColor: COLOR.primarySoft }}
-                onClick={handlePeriodToggle}
-              >
-                <Text className="text-sm font-bold" style={{ color: COLOR.primary }}>
-                  标记经期结束
+
+              {todayChips.length > 0 ? (
+                chipsNode
+              ) : (
+                <Text className="text-sm block mb-4" style={{ color: COLOR.mutedForeground }}>
+                  今天还没有症状记录，顺手写一笔吧
                 </Text>
+              )}
+
+              <View className="flex gap-3">
+                <View
+                  className="flex-1 py-3 rounded-2xl flex items-center justify-center btn-press"
+                  style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
+                  onClick={() => goTodayRecord(false)}
+                >
+                  <Text className="text-sm font-bold" style={{ color: COLOR.white }}>
+                    记录今日症状
+                  </Text>
+                </View>
+                <View
+                  className="px-4 py-3 rounded-2xl flex items-center justify-center btn-press"
+                  style={{ backgroundColor: hexToRgba(COLOR.period, 0.1) }}
+                  onClick={handlePeriodToggle}
+                >
+                  <Text className="text-sm font-bold" style={{ color: COLOR.period }}>
+                    经期结束
+                  </Text>
+                </View>
               </View>
             </View>
           ) : (
             <View>
-              <Text className="text-sm block mb-4" style={{ color: COLOR.mutedForeground }}>
+              <Text className="text-sm block mb-3" style={{ color: COLOR.mutedForeground }}>
                 {latestCycle ? `上次经期：${latestCycle.start_date}` : '还没有记录过经期，从今天开始吧'}
               </Text>
+
+              {todayChips.length > 0 && chipsNode}
+
               <View
                 className="w-full py-3 rounded-2xl flex items-center justify-center gap-1 btn-press"
                 style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
-                onClick={handlePeriodToggle}
+                onClick={() => goTodayRecord(true)}
               >
                 <View
                   className="i-lucide-play"
                   style={{ width: '14px', height: '14px', color: COLOR.white }}
                 />
                 <Text className="text-sm font-bold" style={{ color: COLOR.white }}>
-                  记录经期开始
+                  开始经期并记录
+                </Text>
+              </View>
+              <View
+                className="flex items-center justify-center mt-3 btn-press"
+                onClick={() => goTodayRecord(false)}
+              >
+                <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                  只记今日状态，不标记经期
                 </Text>
               </View>
             </View>
-          )}
-        </View>
-
-        {/* 今日症状 */}
-        <View className="card-soft p-5">
-          <View className="flex items-center justify-between mb-3">
-            <View className="flex items-center gap-2">
-              <View
-                className="w-9 h-9 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: '#F8F0E7' }}
-              >
-                <View
-                  className="i-lucide-clipboard-list"
-                  style={{ width: '18px', height: '18px', color: '#D9925E' }}
-                />
-              </View>
-              <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>
-                今日症状
-              </Text>
-            </View>
-            <View
-              className="px-3 py-1 rounded-full"
-              style={{ backgroundColor: COLOR.primarySoft }}
-              onClick={() => Taro.navigateTo({ url: `/pages/symptom-record/index?date=${todayStr}` })}
-            >
-              <Text className="text-xs font-bold" style={{ color: COLOR.primary }}>
-                {todaySymptom ? '编辑' : '去记录'}
-              </Text>
-            </View>
-          </View>
-          {todayChips.length > 0 ? (
-            <View className="flex gap-2 flex-wrap">
-              {todayChips.map((chip) => (
-                <View
-                  key={chip.key}
-                  className="rounded-full px-3 py-2"
-                  style={{ backgroundColor: chip.bg }}
-                >
-                  <Text className="text-xs font-medium" style={{ color: chip.color }}>
-                    {chip.text}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <Text className="text-sm" style={{ color: COLOR.mutedForeground }}>
-              今天还没有记录，点击「去记录」写下今天的感受吧
-            </Text>
           )}
         </View>
 
@@ -310,39 +334,54 @@ export default function RecordPage() {
           </View>
           {recentSymptoms.length > 0 ? (
             <View className="space-y-1">
-              {recentSymptoms.slice(0, 7).map((s: DailySymptom, idx) => (
-                <View
-                  key={s.id}
-                  className="flex items-center justify-between py-3 btn-press"
-                  style={{
-                    borderBottom:
-                      idx < Math.min(recentSymptoms.length, 7) - 1
-                        ? `1px solid ${COLOR.border}`
-                        : 'none',
-                  }}
-                  onClick={() => Taro.navigateTo({ url: `/pages/symptom-record/index?date=${s.record_date}` })}
-                >
-                  <Text className="text-sm" style={{ color: COLOR.foreground }}>
-                    {s.record_date}
-                  </Text>
-                  <View className="flex gap-2 items-center">
-                    {s.flow_level && s.flow_level !== 'none' && (
-                      <Text className="text-xs" style={{ color: COLOR.primary }}>
-                        {flowLabel(s.flow_level)}
+              {recentSymptoms.slice(0, 7).map((s: DailySymptom, idx) => {
+                const pd = periodDayOf(s.record_date);
+                return (
+                  <View
+                    key={s.id}
+                    className="flex items-center justify-between py-3 btn-press"
+                    style={{
+                      borderBottom:
+                        idx < Math.min(recentSymptoms.length, 7) - 1
+                          ? `1px solid ${COLOR.border}`
+                          : 'none',
+                    }}
+                    onClick={() => Taro.navigateTo({ url: `/pages/symptom-record/index?date=${s.record_date}` })}
+                  >
+                    <View className="flex items-center gap-2">
+                      <Text className="text-sm" style={{ color: COLOR.foreground }}>
+                        {s.record_date}
                       </Text>
-                    )}
-                    {s.mood && (
-                      <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
-                        {moodLabel(s.mood)}
-                      </Text>
-                    )}
-                    <View
-                      className="i-lucide-chevron-right"
-                      style={{ width: '14px', height: '14px', color: COLOR.border }}
-                    />
+                      {pd !== null && (
+                        <View
+                          className="rounded-full"
+                          style={{ backgroundColor: hexToRgba(COLOR.period, 0.1), padding: '2px 8px' }}
+                        >
+                          <Text className="text-xs" style={{ color: COLOR.period }}>
+                            经期第{pd}天
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                    <View className="flex gap-2 items-center">
+                      {s.flow_level && s.flow_level !== 'none' && (
+                        <Text className="text-xs" style={{ color: COLOR.primary }}>
+                          {flowLabel(s.flow_level)}
+                        </Text>
+                      )}
+                      {s.mood && (
+                        <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                          {moodLabel(s.mood)}
+                        </Text>
+                      )}
+                      <View
+                        className="i-lucide-chevron-right"
+                        style={{ width: '14px', height: '14px', color: COLOR.border }}
+                      />
+                    </View>
                   </View>
-                </View>
-              ))}
+                );
+              })}
             </View>
           ) : (
             <Text className="text-sm" style={{ color: COLOR.mutedForeground }}>

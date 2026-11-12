@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { View, Text } from '@tarojs/components';
-import { getDayInfo } from '@/lib/cycle-utils';
+import { getDayInfo, hexToRgba } from '@/lib/cycle-utils';
 import type { Cycle } from '@/api/cycles';
 import { useTheme } from '@/store/theme-store';
 
@@ -59,7 +59,7 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
 
   const monthLabel = `${year}年${month + 1}月`;
 
-  /** 计算某天的单元格样式（今日 > 经期 > 预测 > 排卵 > 易孕点） */
+  /** 计算某天的单元格样式（今日 > 经期 > 预测 > 排卵 > 易孕点 > 安全期） */
   const getDayStyle = (date: string, info: ReturnType<typeof getDayInfo> | null) => {
     const isToday = date === todayStr;
     if (isToday) {
@@ -102,6 +102,14 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
         circleStyle: { backgroundColor: 'transparent' } as Record<string, string>,
         textStyle: { color: COLOR.foreground } as Record<string, string>,
         dotColor: COLOR.fertile,
+        dashed: false,
+      };
+    }
+    if (info?.isSafe) {
+      return {
+        circleStyle: { backgroundColor: hexToRgba(COLOR.safe, 0.16) } as Record<string, string>,
+        textStyle: { color: COLOR.foreground } as Record<string, string>,
+        dotColor: '',
         dashed: false,
       };
     }
@@ -197,7 +205,7 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
 
       {/* 图例 */}
       <View
-        className="flex items-center justify-center gap-3 mt-2 pt-3"
+        className="flex items-center justify-center gap-2 mt-2 pt-3"
         style={{ borderTop: `1px solid ${COLOR.border}` }}
       >
         <View className="flex items-center gap-1">
@@ -218,6 +226,13 @@ export function Calendar({ cycles, avgCycleLength, avgPeriodLength, onDayTap }: 
         <View className="flex items-center gap-1">
           <View className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR.fertile }} />
           <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>易孕</Text>
+        </View>
+        <View className="flex items-center gap-1">
+          <View
+            className="w-2 h-2 rounded-full"
+            style={{ backgroundColor: hexToRgba(COLOR.safe, 0.4) }}
+          />
+          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>安全</Text>
         </View>
         <View className="flex items-center gap-1">
           <View className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR.primary }} />

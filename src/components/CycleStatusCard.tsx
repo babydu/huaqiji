@@ -1,7 +1,7 @@
 import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { ProgressRing } from '@/components/ProgressRing';
-import { getPhaseLabel, type CyclePhase } from '@/lib/cycle-utils';
+import { getPhaseStyle, type CyclePhase } from '@/lib/cycle-utils';
 import { useTheme } from '@/store/theme-store';
 
 interface CycleStatusCardProps {
@@ -11,6 +11,8 @@ interface CycleStatusCardProps {
   avgCycleLength: number | null;
   /** 排卵日展示文案，如「11月20日」 */
   ovulationLabel?: string | null;
+  /** 当天是否为「预测的经期日」（尚未真实开始） */
+  isPredicted?: boolean;
 }
 
 export function CycleStatusCard({
@@ -19,10 +21,10 @@ export function CycleStatusCard({
   cycleDay,
   avgCycleLength,
   ovulationLabel,
+  isPredicted = false,
 }: CycleStatusCardProps) {
-  const { GRADIENT_HERO, SHADOW_FLOAT, PHASE_META, COLOR } = useTheme();
-  const meta = PHASE_META[phase] || PHASE_META.unknown;
-  const label = getPhaseLabel(phase);
+  const { GRADIENT_HERO, SHADOW_FLOAT, COLOR } = useTheme();
+  const phaseStyle = getPhaseStyle(phase, COLOR.mutedForeground, GRADIENT_HERO);
   const hasData = cycleDay !== null || daysUntilNext !== null;
   const progress =
     cycleDay && avgCycleLength ? Math.min(cycleDay / avgCycleLength, 1) : 0.04;
@@ -34,23 +36,66 @@ export function CycleStatusCard({
         ? '就是今天'
         : `${daysUntilNext} 天`;
 
+  const badgeLabel = phase === 'period' ? (isPredicted ? '经期将至' : '经期中') : phaseStyle.label;
+  const statusLabel = phase === 'period' ? (isPredicted ? '预测中' : '进行中') : '规律记录中';
+
+  const imminent =
+    phase !== 'period' && daysUntilNext !== null && daysUntilNext <= 2 && daysUntilNext >= 0;
+  const footerText = imminent
+    ? '经期将至，记得准备好卫生用品，注意保暖休息'
+    : phase === 'unknown'
+      ? '坚持记录，预测会越来越准'
+      : phaseStyle.tagline;
+
   return (
     <View
       className="rounded-3xl px-6 pt-5 pb-6"
-      style={{ background: GRADIENT_HERO, boxShadow: SHADOW_FLOAT }}
+      style={{
+        background: phaseStyle.gradient,
+        boxShadow: SHADOW_FLOAT,
+        position: 'relative',
+        overflow: 'hidden',
+      }}
     >
+      {/* 装饰光斑：让渐变随阶段流动更有质感 */}
+      <View
+        style={{
+          position: 'absolute',
+          top: '-44px',
+          right: '-28px',
+          width: '140px',
+          height: '140px',
+          borderRadius: '9999px',
+          backgroundColor: 'rgba(255, 255, 255, 0.12)',
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: '44px',
+          right: '64px',
+          width: '56px',
+          height: '56px',
+          borderRadius: '9999px',
+          backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        }}
+      />
+
       {/* 顶部：阶段徽章 */}
       <View className="flex items-center justify-between mb-5">
         <View
           className="flex items-center gap-1 px-3 py-1 rounded-full"
-          style={{ backgroundColor: 'rgba(255, 255, 255, 0.22)' }}
+          style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.22)',
+            border: isPredicted ? '1px dashed rgba(255, 255, 255, 0.85)' : '1px solid transparent',
+          }}
         >
           <View
-            className={meta.icon}
+            className={phaseStyle.icon}
             style={{ width: '14px', height: '14px', color: COLOR.white }}
           />
           <Text className="text-xs font-medium" style={{ color: COLOR.white }}>
-            {label}
+            {badgeLabel}
           </Text>
         </View>
         {hasData && (
@@ -168,24 +213,22 @@ export function CycleStatusCard({
                 经期状态
               </Text>
               <Text className="text-sm font-bold" style={{ color: COLOR.white }}>
-                {phase === 'period' ? '进行中' : '规律记录中'}
+                {statusLabel}
               </Text>
             </View>
           )}
         </View>
       </View>
 
-      {/* 底部提示 */}
-      {daysUntilNext !== null && daysUntilNext <= 2 && daysUntilNext >= 0 && (
-        <View
-          className="mt-4 py-2 rounded-xl text-center"
-          style={{ backgroundColor: 'rgba(255, 255, 255, 0.18)' }}
-        >
-          <Text className="text-xs" style={{ color: COLOR.white }}>
-            经期将至，记得准备好卫生用品，注意保暖休息
-          </Text>
-        </View>
-      )}
+      {/* 底部：阶段贴心语 / 经期将至提醒 */}
+      <View
+        className="mt-4 py-2 rounded-xl text-center"
+        style={{ backgroundColor: 'rgba(255, 255, 255, 0.18)' }}
+      >
+        <Text className="text-xs" style={{ color: COLOR.white }}>
+          {footerText}
+        </Text>
+      </View>
     </View>
   );
 }

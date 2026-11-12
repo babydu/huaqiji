@@ -1,39 +1,74 @@
 [
   {
-    "content": "确认/创建 avatars bucket 与 Storage RLS 策略",
-    "id": "p1",
-    "priority": "high",
-    "skills": [
-      "taro-project",
-      "meoo-cloud"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "新建 profile-edit 页（微信头像 chooseAvatar/相册上传/type=nickname 昵称/保存）+ 路由注册 + app.css 原生按钮重置",
-    "id": "p2",
+    "content": "cycle-utils：getDayInfo 阶段判定修正（follicular/luteal 可达）+ 新增 getPhaseStyle 阶段视觉映射 + hexToRgba",
+    "id": "d1",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "in_progress"
   },
   {
-    "content": "profile 页接线：profiles 数据展示头像/昵称 + 编辑资料入口",
-    "id": "p3",
+    "content": "SymptomForm：经量/痛经/情绪激活色按类型分化",
+    "id": "d2",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   },
   {
-    "content": "validate + dev 重启（app.config.ts 变更）+ 截图与自动化验收 + 测试数据清理",
-    "id": "p4",
+    "content": "symptom-record 页升级为合并记录页（阶段上下文条/经期开始标记/结束入口）",
+    "id": "d3",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
+  },
+  {
+    "content": "record 页三卡并两卡：今日记录卡（阶段徽章+合并行动）+ 最近记录加经期日标记",
+    "id": "d4",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "首页删 quickActions 三按钮 → 阶段感知今日行动卡",
+    "id": "d5",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "CycleStatusCard 阶段渐变流（方案A）：渐变随阶段、进行中/预测中徽章、阶段贴心语",
+    "id": "d6",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "Calendar：补齐卵泡/黄体阶段样式 + 图例补全",
+    "id": "d7",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "validate + auto-test 交互验收（开始经期合并保存/结束/各阶段样式）+ 截图",
+    "id": "d8",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
   }
 ]

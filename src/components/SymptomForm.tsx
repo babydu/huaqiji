@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Input, Textarea } from '@tarojs/components';
 import Taro from '@tarojs/taro';
+import { hexToRgba } from '@/lib/cycle-utils';
 import { useTheme } from '@/store/theme-store';
 
 interface SymptomFormProps {
@@ -18,6 +19,8 @@ interface SymptomFormProps {
     temperature?: number;
     notes?: string;
   }) => Promise<void>;
+  /** 允许全空保存（如仅标记经期开始，不填症状） */
+  allowEmpty?: boolean;
 }
 
 const FLOW_OPTIONS = [
@@ -42,7 +45,7 @@ const MOOD_OPTIONS = [
   { value: 'irritable', label: '易怒', icon: 'i-lucide-flame' },
 ];
 
-export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
+export function SymptomForm({ initialData, onSave, allowEmpty = false }: SymptomFormProps) {
   const { GRADIENT_BUTTON, SHADOW_SOFT, COLOR } = useTheme();
   const [flow, setFlow] = useState(initialData?.flow_level || '');
   const [pain, setPain] = useState(initialData?.pain_level || '');
@@ -56,9 +59,16 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
   const tempNum = parseFloat(temp);
   const hasInput = Boolean(flow || pain || mood || trimmedNotes || Number.isFinite(tempNum));
 
+  /* 症状类型色：经量=主题色、痛经=暖橙、情绪=草绿，选中态按类型分化 */
+  const typeColors = {
+    flow: COLOR.primary,
+    pain: COLOR.painModerate,
+    mood: COLOR.moodCalm,
+  };
+
   const handleSave = async () => {
     if (saving) return;
-    if (!hasInput) {
+    if (!hasInput && !allowEmpty) {
       console.warn('[SymptomForm] 拦截空记录保存', { flow, pain, mood, temp, notes: trimmedNotes });
       Taro.showToast({ title: '请至少记录一项再保存', icon: 'none' });
       return;
@@ -95,8 +105,8 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
                 key={opt.value}
                 className="flex-1 flex flex-col items-center py-3 rounded-xl btn-press"
                 style={{
-                  backgroundColor: active ? COLOR.primarySoft : COLOR.background,
-                  border: `1px solid ${active ? COLOR.primary : COLOR.border}`,
+                  backgroundColor: active ? hexToRgba(typeColors.flow, 0.12) : COLOR.background,
+                  border: `1px solid ${active ? typeColors.flow : COLOR.border}`,
                 }}
                 onClick={() => setFlow(flow === opt.value ? '' : opt.value)}
               >
@@ -105,12 +115,12 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
                   style={{
                     width: '20px',
                     height: '20px',
-                    color: active ? COLOR.primary : COLOR.mutedForeground,
+                    color: active ? typeColors.flow : COLOR.mutedForeground,
                   }}
                 />
                 <Text
                   className="text-xs mt-1"
-                  style={{ color: active ? COLOR.primary : COLOR.mutedForeground, fontWeight: active ? 'bold' : 'normal' }}
+                  style={{ color: active ? typeColors.flow : COLOR.mutedForeground, fontWeight: active ? 'bold' : 'normal' }}
                 >
                   {opt.label}
                 </Text>
@@ -136,7 +146,7 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
                 key={opt.value}
                 className="flex-1 py-2 rounded-full flex items-center justify-center btn-press"
                 style={{
-                  backgroundColor: active ? COLOR.white : 'transparent',
+                  backgroundColor: active ? hexToRgba(typeColors.pain, 0.16) : 'transparent',
                   boxShadow: active ? SHADOW_SOFT : 'none',
                 }}
                 onClick={() => setPain(pain === opt.value ? '' : opt.value)}
@@ -144,7 +154,7 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
                 <Text
                   className="text-xs"
                   style={{
-                    color: active ? COLOR.primary : COLOR.mutedForeground,
+                    color: active ? typeColors.pain : COLOR.mutedForeground,
                     fontWeight: active ? 'bold' : 'normal',
                   }}
                 >
@@ -169,8 +179,8 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
                 key={opt.value}
                 className="flex-1 flex flex-col items-center py-3 rounded-xl btn-press"
                 style={{
-                  backgroundColor: active ? COLOR.primarySoft : COLOR.background,
-                  border: `1px solid ${active ? COLOR.primary : COLOR.border}`,
+                  backgroundColor: active ? hexToRgba(typeColors.mood, 0.12) : COLOR.background,
+                  border: `1px solid ${active ? typeColors.mood : COLOR.border}`,
                 }}
                 onClick={() => setMood(mood === opt.value ? '' : opt.value)}
               >
@@ -179,12 +189,12 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
                   style={{
                     width: '18px',
                     height: '18px',
-                    color: active ? COLOR.primary : COLOR.mutedForeground,
+                    color: active ? typeColors.mood : COLOR.mutedForeground,
                   }}
                 />
                 <Text
                   className="text-xs mt-1"
-                  style={{ color: active ? COLOR.primary : COLOR.mutedForeground, fontWeight: active ? 'bold' : 'normal' }}
+                  style={{ color: active ? typeColors.mood : COLOR.mutedForeground, fontWeight: active ? 'bold' : 'normal' }}
                 >
                   {opt.label}
                 </Text>
@@ -237,7 +247,7 @@ export function SymptomForm({ initialData, onSave }: SymptomFormProps) {
 
       {/* 保存按钮 */}
       <View
-        className={`w-full py-3 rounded-2xl flex items-center justify-center btn-press ${saving || !hasInput ? 'opacity-60' : ''}`}
+        className={`w-full py-3 rounded-2xl flex items-center justify-center btn-press ${saving || (!hasInput && !allowEmpty) ? 'opacity-60' : ''}`}
         style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
         onClick={handleSave}
       >
