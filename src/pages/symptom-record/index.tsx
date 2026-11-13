@@ -92,7 +92,15 @@ export default function SymptomRecordPage() {
       await addCycle({ user_id: user.id, start_date: date });
       fetchCycles();
     }
-    setTimeout(() => Taro.navigateBack(), 500);
+    setTimeout(() => {
+      /* 有历史栈则回来源页；无栈（如刷新/直达本页）则回主页兜底 */
+      const pages = Taro.getCurrentPages();
+      if (pages.length > 1) {
+        Taro.navigateBack();
+      } else {
+        Taro.switchTab({ url: '/pages/index/index' });
+      }
+    }, 500);
   };
 
   const handleEndPeriod = async () => {
@@ -139,10 +147,18 @@ export default function SymptomRecordPage() {
             {friendlyDate(date)}
           </Text>
         </View>
-        <View
-          className="i-lucide-notebook-pen"
-          style={{ width: '22px', height: '22px', color: COLOR.primary, marginBottom: 2 }}
-        />
+        <View className="flex items-center gap-3" style={{ marginBottom: 2 }}>
+          {/* 显式返回主页：不依赖左上角原生返回（无历史栈时原生返回会直接退出） */}
+          <View
+            className="i-lucide-house w-6 h-6 btn-press"
+            style={{ color: COLOR.primary }}
+            onClick={() => Taro.switchTab({ url: '/pages/index/index' })}
+          />
+          <View
+            className="i-lucide-notebook-pen"
+            style={{ width: '22px', height: '22px', color: COLOR.primary }}
+          />
+        </View>
       </View>
 
       <View className="px-4">

@@ -13,7 +13,7 @@
 - **API 层**：`api/cycles.ts`、`api/symptoms.ts`、`api/settings.ts`、`api/profile.ts`，所有 Supabase 调用集中在此
 - **组件层**：`Calendar`（月历视图）、`CycleStatusCard`（周期状态卡，渐变随阶段流动）、`SymptomForm`（症状表单，含「至少填写一项」空保存拦截 + allowEmpty 例外旁路）、`ProgressRing`
 - **工具函数**：`lib/cycle-utils.ts` 负责周期阶段计算（getDayInfo：经期区间 > 预测经期 > 排卵窗口 > 卵泡/黄体，卵泡/黄体携带 isSafe）、预测逻辑，以及阶段视觉映射 `getPhaseStyle(phase, mutedForeground, heroGradient)`（六阶段语义色/渐变/贴心语，色值跨主题恒定）与 `hexToRgba`
-- **合并记录页**：`pages/symptom-record` 是症状+经期开始/结束的统一入口（URL 参数 `date`、`markPeriod=1` 预置开始开关）；`canMarkPeriodStart = 今天 && 无进行中周期 && 今天不在任何经期区间`（防当天结束的经期被重复创建）；页顶阶段上下文条 unknown 阶段用主题色提亮
+- **合并记录页**：`pages/symptom-record` 是症状+经期开始/结束的统一入口（URL 参数 `date`、`markPeriod=1` 预置开始开关）；`canMarkPeriodStart = 今天 && 无进行中周期 && 今天不在任何经期区间`（防当天结束的经期被重复创建）；页顶阶段上下文条 unknown 阶段用主题色提亮；头部有显式返回主页按钮，保存后 navigateBack 并在无历史栈（刷新/直达）时 switchTab 首页兜底
 - **首页**：无快捷按钮，为阶段感知「今日行动卡」（unknown→记录第一次经期带 markPeriod=1；经期中→记录今天；≤2 天→经期将至；其余→记录今日状态），统一跳合并记录页
 - **文件上传**：`lib/upload.ts` 的 `selectMediaFiles`/`uploadToSupabase`（bucketId 由调用方传入）；头像上传走 `avatars` 公开桶（公开读 + 登录写，见 migrations/20261110_130900_create_avatars_bucket.sql）
 - **编辑资料链路**：`pages/profile-edit` → 微信端 `open-type=chooseAvatar` 原生 Button + `input type=nickname`；H5 降级为相册选择 + 普通输入；保存写 `profiles.nickname/avatar_url`；「我的」页用 `useDidShow` 拉 profiles 刷新
