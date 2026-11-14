@@ -23,6 +23,7 @@
 - `taro-lucide-tabbar` 依赖外网下载，曾连续 DOWNLOAD_ERROR → 稳定备选：读本地 `node_modules/@iconify-json/lucide/icons.json` 取 SVG path，用 cairosvg 渲染 PNG
 - ❌ 沙箱实例重建后直接用旧预览 → H5 报 `error loading dynamically imported module` + `/@fs/...node_modules/.vite/deps/*.js` 返回 text/html（MIME 严格校验失败）→ 根因是 `.vite/deps` 预构建缓存版本失配 → 清除 `node_modules/.vite` 并重启 `pnpm run dev` 恢复（编译日志 0 错误可排除源码问题）
 - 开发账号密码 `devtest123` 被 Supabase 判定弱密码（422 weak_password）→ 改为 `DevTest@2026!`
+- ❌ 预览二维码构建报 `[handle502:sandboxAlive] 沙箱连接失败: ECONNRESET` → 属平台编排服务与沙箱控制面的瞬时网络故障，构建尚未开始、代码未被读取，改代码无意义；验证方式：本地端口监听 + `meoo-cli cloud status` 通道正常 + `pnpm run build:weapp` 成功，直接重试二维码即可
 
 ## Lessons
 
