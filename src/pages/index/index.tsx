@@ -6,7 +6,7 @@ import { CycleStatusCard } from '@/components/CycleStatusCard';
 import { useCycleStore } from '@/store/cycle-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useSettingsStore } from '@/store/settings-store';
-import { getDayInfo, getPhaseStyle, hexToRgba, daysBetween } from '@/lib/cycle-utils';
+import { getDayInfo, daysBetween } from '@/lib/cycle-utils';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
 import { useTheme } from '@/store/theme-store';
@@ -34,7 +34,7 @@ function formatMonthDay(dateStr: string | null | undefined) {
 }
 
 export default function IndexPage() {
-  const { COLOR, GRADIENT_HERO, GRADIENT_BUTTON, SHADOW_SOFT, ILLUSTRATION, themeKey } = useTheme();
+  const { COLOR, ILLUSTRATION, themeKey } = useTheme();
   const { user, loaded: authLoaded } = useAuthStore();
   const {
     items: cycles,
@@ -81,62 +81,6 @@ export default function IndexPage() {
     if (today < latest.start_date) return null;
     return daysBetween(latest.start_date, today) + 1;
   }, [cycles]);
-
-  /* 阶段感知的今日行动卡：按当前周期阶段给出最该做的一件事 */
-  const actionCard = useMemo(() => {
-    const fallback = {
-      icon: 'i-lucide-flower',
-      title: '记录第一次经期',
-      desc: '从今天开始，读懂自己的周期节奏',
-      cta: '开始记录',
-      color: COLOR.primary,
-      markPeriod: true,
-    };
-    if (currentPhase.phase === 'unknown') return fallback;
-    const style = getPhaseStyle(currentPhase.phase, COLOR.mutedForeground, GRADIENT_HERO);
-    if (currentPhase.isPeriod) {
-      return {
-        icon: style.icon,
-        title: cycleDay ? `经期第 ${cycleDay} 天` : '经期中',
-        desc: style.tagline,
-        cta: '记录今天',
-        color: style.color,
-        markPeriod: false,
-      };
-    }
-    const daysUntil = prediction?.daysUntil;
-    if (
-      currentPhase.isPredictedPeriod ||
-      (daysUntil !== null && daysUntil !== undefined && daysUntil <= 2)
-    ) {
-      return {
-        icon: style.icon,
-        title: '经期将至',
-        desc:
-          daysUntil !== null && daysUntil !== undefined
-            ? `预计 ${daysUntil} 天后来访，提前做好准备`
-            : style.tagline,
-        cta: '记录今日状态',
-        color: style.color,
-        markPeriod: false,
-      };
-    }
-    return {
-      icon: style.icon,
-      title: style.label,
-      desc: style.tagline,
-      cta: '记录今日状态',
-      color: style.color,
-      markPeriod: false,
-    };
-  }, [currentPhase, cycleDay, prediction, COLOR.mutedForeground, GRADIENT_HERO]);
-
-  const goTodayRecord = (markPeriod: boolean) => {
-    const today = new Date().toISOString().split('T')[0];
-    Taro.navigateTo({
-      url: `/pages/symptom-record/index?date=${today}${markPeriod ? '&markPeriod=1' : ''}`,
-    });
-  };
 
   if (!authLoaded || !loaded) {
     return (
@@ -185,38 +129,6 @@ export default function IndexPage() {
             Taro.navigateTo({ url: `/pages/symptom-record/index?date=${date}` });
           }}
         />
-
-        {/* 今日行动卡 */}
-        <View
-          className="card-soft p-4 flex items-center gap-3 btn-press"
-          onClick={() => goTodayRecord(actionCard.markPeriod)}
-        >
-          <View
-            className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
-            style={{ backgroundColor: hexToRgba(actionCard.color, 0.14) }}
-          >
-            <View
-              className={actionCard.icon}
-              style={{ width: '20px', height: '20px', color: actionCard.color }}
-            />
-          </View>
-          <View className="flex-1">
-            <Text className="text-sm font-bold block" style={{ color: COLOR.foreground }}>
-              {actionCard.title}
-            </Text>
-            <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
-              {actionCard.desc}
-            </Text>
-          </View>
-          <View
-            className="px-4 py-2 rounded-full flex-shrink-0"
-            style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
-          >
-            <Text className="text-xs font-bold" style={{ color: COLOR.white }}>
-              {actionCard.cta}
-            </Text>
-          </View>
-        </View>
 
         {/* 免责声明 */}
         <View className="flex items-center justify-center gap-1 pt-2">

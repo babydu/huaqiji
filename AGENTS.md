@@ -12,7 +12,7 @@
 - **组件层**：`Calendar`（月历，安全期浅绿底 + 六项图例）、`CycleStatusCard`（渐变随周期阶段流动 + 光斑装饰）、`SymptomForm`（「至少填写一项」空保存拦截 + allowEmpty 例外旁路；激活色按类型分化：经量=主题色/痛经=暖橙/情绪=草绿）、`ProgressRing`
 - **工具函数**：`lib/cycle-utils.ts` 负责阶段计算（getDayInfo：经期区间 > 预测经期 > 排卵窗口 > 卵泡/黄体，卵泡/黄体携带 isSafe）与阶段视觉映射 `getPhaseStyle(phase, mutedForeground, heroGradient)`（六阶段语义色/渐变/贴心语，色值跨主题恒定）+ `hexToRgba`
 - **合并记录页**：`pages/symptom-record` 是症状+经期开始/结束统一入口（URL 参数 `date`、`markPeriod=1` 预置开始开关）；`canMarkPeriodStart = 今天 && 无进行中周期 && 今天不在任何经期区间`（防当天结束的经期被重复创建）；头部有显式返回主页按钮，保存后 navigateBack 并在无历史栈（刷新/直达）时 switchTab 首页兜底
-- **首页**：无快捷按钮，为阶段感知「今日行动卡」（unknown→记录第一次经期带 markPeriod=1；经期中→记录今天；≤2 天→经期将至；其余→记录今日状态），统一跳合并记录页
+- **首页**：仅状态卡+日历+免责声明三区块，无任何记录快捷入口（与底部「记录」Tab 严格去重，行动卡已按用户反馈移除）；今日记录引导由状态卡承载（无数据态「+记录第一次经期」按钮、底部阶段贴心语）；日历点日期是页面内跳合并记录页的唯一入口
 - **文件上传**：`lib/upload.ts` 的 `selectMediaFiles`/`uploadToSupabase`（bucketId 由调用方传入）；头像上传走 `avatars` 公开桶（公开读 + 登录写）
 - **编辑资料链路**：`pages/profile-edit` → 微信端 `open-type=chooseAvatar` 原生 Button + `input type=nickname`；H5 降级为相册选择；保存写 `profiles.nickname/avatar_url`
 - **TabBar**：3 个页签（首页/记录/我的），图标为 lucide 线性 PNG（src/assets/tabbar/）

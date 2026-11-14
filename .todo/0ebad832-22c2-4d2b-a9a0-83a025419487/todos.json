@@ -1,7 +1,7 @@
 [
   {
-    "content": "cycle-utils：getDayInfo 阶段判定修正（follicular/luteal 可达）+ 新增 getPhaseStyle 阶段视觉映射 + hexToRgba",
-    "id": "d1",
+    "content": "首页移除行动卡：删 actionCard useMemo/goTodayRecord/渲染块 + 清理 imports（方案 B）",
+    "id": "e1",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -9,8 +9,8 @@
     "status": "completed"
   },
   {
-    "content": "SymptomForm：经量/痛经/情绪激活色按类型分化 + allowEmpty 空保存例外",
-    "id": "d2",
+    "content": "validate 双绿 + dev 运行确认",
+    "id": "e2",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -18,53 +18,8 @@
     "status": "completed"
   },
   {
-    "content": "symptom-record 页升级为合并记录页（阶段上下文条/经期开始标记/结束入口/防重复创建）",
-    "id": "d3",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "record 页三卡并两卡：今日记录卡（区间判定徽章+合并行动）+ 最近记录加经期日标记",
-    "id": "d4",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "首页删 quickActions 三按钮 → 阶段感知今日行动卡（health-analysis 入口保全）",
-    "id": "d5",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "CycleStatusCard 阶段渐变流（方案A）：渐变随阶段、进行中/预测中徽章、阶段贴心语",
-    "id": "d6",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "Calendar：补齐安全期格子样式 + 图例补全",
-    "id": "d7",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "validate 双绿 + auto-test 四轮交互验收（T1/T2/A/C 通过，D/E 依据既有验收豁免）+ 截图 + 数据清理",
-    "id": "d8",
+    "content": "截图首页确认视觉（无重复按钮、区块重排自然）+ AGENTS.md 更新 + 交付",
+    "id": "e3",
     "priority": "high",
     "skills": [
       "taro-project"
