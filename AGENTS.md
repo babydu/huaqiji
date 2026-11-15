@@ -23,6 +23,7 @@
 
 - `taro-lucide-tabbar` 依赖外网下载，曾连续 DOWNLOAD_ERROR → 稳定备选：读本地 `node_modules/@iconify-json/lucide/icons.json` 取 SVG path，用 cairosvg 渲染 PNG
 - ❌ 沙箱实例重建后直接用旧预览 → H5 报 `error loading dynamically imported module` + `/@fs/...node_modules/.vite/deps/*.js` 返回 text/html（MIME 严格校验失败）→ 根因是 `.vite/deps` 预构建缓存版本失配 → 清除 `node_modules/.vite` 并重启 `pnpm run dev` 恢复（编译日志 0 错误可排除源码问题）
+- ❌ 沙箱恢复后旧 dev 进程仍监听 3015 但 H5 白屏 + 浏览器报 `client.ts Missing environment variable: VITE_ONEDAY_APP_ID` → 根因：旧进程编译产物里的 import.meta.env 是启动时快照，恢复/重写的 `.env` 不会让旧进程自动重启生效（H5 端 env 走 Vite 标准 .env 加载，weapp 注入插件只管 TARO_ENV=weapp）→ 重启 `pnpm run dev` 恢复，新进程日志出现 `dotenv injecting env (N) from .env` 即为生效证据；若同时段 iframe 报 `/js/index.<hash>.js` 404，属旧预览构建产物引用失效（平台构建 API 500 编排失败，本地 dist 无 H5 产物），刷新预览重试即可
 - 开发账号密码 `devtest123` 被 Supabase 判定弱密码（422 weak_password）→ 改为 `DevTest@2026!`
 - ❌ 预览二维码构建报 `[handle502:sandboxAlive] 沙箱连接失败: ECONNRESET` → 属平台编排服务与沙箱控制面的瞬时网络故障，构建尚未开始、代码未被读取，改代码无意义；验证方式：本地端口监听 + `meoo-cli cloud status` 通道正常 + `pnpm run build:weapp` 成功，直接重试二维码即可
 
