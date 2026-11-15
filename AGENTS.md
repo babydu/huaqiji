@@ -10,7 +10,7 @@
 - **Store 层**：`auth-store`（认证）、`cycle-store`（经期记录+预测）、`symptom-store`（症状）、`settings-store`（设置）、`theme-store`（主题切换+本地持久化）
 - **API 层**：`api/cycles.ts`、`api/symptoms.ts`、`api/settings.ts`、`api/profile.ts`，所有 Supabase 调用集中在此，页面/组件禁止直接 import supabase
 - **组件层**：`Calendar`（月历，安全期浅绿底 + 六项图例）、`CycleStatusCard`（渐变随周期阶段流动 + 光斑装饰）、`SymptomForm`（「至少填写一项」空保存拦截 + allowEmpty 例外旁路；激活色按类型分化：经量=主题色/痛经=暖橙/情绪=草绿）、`ProgressRing`
-- **工具函数**：`lib/cycle-utils.ts` 负责阶段计算（getDayInfo：经期区间 > 预测经期 > 排卵窗口 > 卵泡/黄体，卵泡/黄体携带 isSafe）与阶段视觉映射 `getPhaseStyle(phase, mutedForeground, heroGradient)`（六阶段语义色/渐变/贴心语，色值跨主题恒定）+ `hexToRgba`
+- **工具函数**：`lib/cycle-utils.ts` 负责阶段计算（getDayInfo：经期区间 > 预测经期 > 排卵窗口 > 卵泡/黄体，卵泡/黄体携带 isSafe）、预测起点单一事实源 `predictNextPeriodStart(latestStartDate, avgCycleLength, todayDate)`（从最近周期按平均周期步进滚动到未来，daysUntil 恒 ≥0）+ 常量 `MIN/MAX_CYCLE_LENGTH`（20–45 过滤窗口）+ 本地时区日期算术 `toDateStr/addDays/daysBetween`（store/页面统一复用），以及阶段视觉映射 `getPhaseStyle(phase, mutedForeground, heroGradient)`（六阶段语义色/渐变/贴心语，色值跨主题恒定）+ `hexToRgba`
 - **合并记录页**：`pages/symptom-record` 是症状+经期开始/结束统一入口（URL 参数 `date`、`markPeriod=1` 预置开始开关）；`canMarkPeriodStart = 今天 && 无进行中周期 && 今天不在任何经期区间`（防当天结束的经期被重复创建）；头部有显式返回主页按钮，保存后 navigateBack 并在无历史栈（刷新/直达）时 switchTab 首页兜底
 - **首页**：仅状态卡+日历+免责声明三区块，无任何记录快捷入口（与底部「记录」Tab 严格去重，行动卡已按用户反馈移除）；今日记录引导由状态卡承载（无数据态「+记录第一次经期」按钮、底部阶段贴心语）；日历点日期是页面内跳合并记录页的唯一入口
 - **文件上传**：`lib/upload.ts` 的 `selectMediaFiles`/`uploadToSupabase`（bucketId 由调用方传入）；头像上传走 `avatars` 公开桶（公开读 + 登录写）
@@ -29,5 +29,7 @@
 
 - `open-type="chooseAvatar"` 微信能力必须挂在原生 `<Button>` 上，其默认样式用 app.css 的 `.btn-plain`（含 `::after { border: none }`）重置
 - 小数值 Tailwind 类名被 eslint 禁止 → 全部用整数类名；`process.env.NODE_ENV` 在 src 被禁 → 用 Taro `defineConstants` 注入
-- 阶段判定必须以「经期区间 start<=date<=end」为单一事实源：记录页用 `end_date` 是否为空判断 isInPeriod，与区间判定在「当天标记结束」场景会矛盾（徽章退化/重复创建），两处需统一用区间判定
+- 阶段判定必须以「经期区间 start<=date<=end」为单一事实源；记录页展示态已落地为区间派生（activePeriodCycle useMemo），「经期结束」按钮仅对 end_date 为空的进行中周期显示（canEndPeriod），当天已标记结束的经期不再提供结束入口（防重复创建）
+- `Date.toISOString()` 是 UTC 格式化，东八区凌晨 0–8 点会返回前一天 → 日期字符串一律用本地时区拼接（cycle-utils 的 toDateStr），周期天数算术统一走 daysBetween
+- 预测「下次经期」必须从最近周期开始日按平均周期向后滚动到未来（旧数据会让预测日停在过去、daysUntil 为负、排卵日算在过去）；store 与 getDayInfo 共用 predictNextPeriodStart 纯函数，避免两处预测各自实现（双源漂移）
 - auto-test 子代理单轮 50 步上限，长链路测试需按用例拆分规格分多轮执行，且要求每完成一条立即写回结果文件

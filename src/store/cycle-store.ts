@@ -2,6 +2,14 @@ import { create } from 'zustand';
 import * as cyclesApi from '@/api/cycles';
 import type { Cycle, CycleInsert, CycleUpdate } from '@/api/cycles';
 import { useAuthStore } from '@/store/auth-store';
+import {
+  addDays,
+  daysBetween,
+  toDateStr,
+  predictNextPeriodStart,
+  MIN_CYCLE_LENGTH,
+  MAX_CYCLE_LENGTH,
+} from '@/lib/cycle-utils';
 
 interface CycleState {
   items: Cycle[];
@@ -72,10 +80,8 @@ export const useCycleStore = create<CycleState>((set, get) => ({
     let total = 0;
     let count = 0;
     for (let i = 1; i < sorted.length; i++) {
-      const prev = new Date(sorted[i - 1].start_date).getTime();
-      const curr = new Date(sorted[i].start_date).getTime();
-      const diff = Math.round((curr - prev) / 86400000);
-      if (diff >= 20 && diff <= 45) {
+      const diff = daysBetween(sorted[i - 1].start_date, sorted[i].start_date);
+      if (diff >= MIN_CYCLE_LENGTH && diff <= MAX_CYCLE_LENGTH) {
         total += diff;
         count++;
       }
@@ -90,23 +96,18 @@ export const useCycleStore = create<CycleState>((set, get) => ({
     if (!avgLength) return null;
     const latest = get().getLatestCycle();
     if (!latest) return null;
-    const latestStart = new Date(latest.start_date).getTime();
-    const nextDate = new Date(latestStart + avgLength * 86400000);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const daysUntil = Math.round((nextDate.getTime() - today.getTime()) / 86400000);
+    const today = toDateStr(new Date());
+    const nextDate = predictNextPeriodStart(latest.start_date, avgLength, today);
     return {
-      date: nextDate.toISOString().split('T')[0],
-      daysUntil,
+      date: nextDate,
+      daysUntil: daysBetween(today, nextDate),
     };
   },
 
   getOvulationDate: () => {
     const prediction = get().predictNextPeriod();
     if (!prediction) return null;
-    const nextPeriod = new Date(prediction.date).getTime();
-    const ovulation = new Date(nextPeriod - 14 * 86400000);
-    return ovulation.toISOString().split('T')[0];
+    return addDays(prediction.date, -14);
   },
 }));
 

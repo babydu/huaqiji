@@ -1,0 +1,56 @@
+[
+  {
+    "content": "cycle-utils：新增 predictNextPeriodStart 纯函数 + MIN/MAX_CYCLE_LENGTH 常量 + getDayInfo 预测段统一",
+    "id": "f1",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "cycle-store：predictNextPeriod/getOvulationDate/getAverageCycleLength 改造 + 日期算术替换",
+    "id": "f2",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "record 页：periodDayOf 换 daysBetween + isInPeriod/periodStart/periodDays state→派生 + toggle 收敛",
+    "id": "f3",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "validate 双绿 + dev 运行",
+    "id": "f4",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "云端造旧周期测试数据 → 截图验证预测滚动/日历样式/记录页回归 → 清理数据",
+    "id": "f5",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "AGENTS.md 更新 + 交付总结 + CompleteTask",
+    "id": "f6",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  }
+]

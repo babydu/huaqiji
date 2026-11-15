@@ -15,8 +15,12 @@ export interface DayInfo {
   cycleDay?: number;
 }
 
+/** 本地时区 YYYY-MM-DD（toISOString 是 UTC 格式化，东八区凌晨 0-8 点会返回前一天） */
 function toDateStr(d: Date): string {
-  return d.toISOString().split('T')[0];
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 function addDays(dateStr: string, days: number): string {
@@ -29,6 +33,28 @@ function daysBetween(a: string, b: string): number {
   const msA = new Date(a + 'T00:00:00').getTime();
   const msB = new Date(b + 'T00:00:00').getTime();
   return Math.round((msB - msA) / 86400000);
+}
+
+/** 日历法平均周期的合理长度窗口（天），超出窗口的周期间隔不参与平均 */
+export const MIN_CYCLE_LENGTH = 20;
+export const MAX_CYCLE_LENGTH = 45;
+
+/**
+ * 预测下一次经期开始日：从最近周期开始日起按平均周期步进滚动，
+ * 返回第一个不早于 todayDate 的预测开始日；旧数据造成的过期预测自动向后滚动，
+ * 保证「距下次经期」恒不为负。
+ */
+export function predictNextPeriodStart(
+  latestStartDate: string,
+  avgCycleLength: number,
+  todayDate: string,
+): string {
+  const step = Math.max(1, Math.round(avgCycleLength));
+  let predicted = addDays(latestStartDate, step);
+  while (daysBetween(todayDate, predicted) < 0) {
+    predicted = addDays(predicted, step);
+  }
+  return predicted;
 }
 
 interface CycleData {
@@ -57,7 +83,7 @@ export function getDayInfo(
   if (cycles.length >= 2 && avgCycleLength) {
     const sorted = [...cycles].sort((a, b) => a.start_date.localeCompare(b.start_date));
     const latest = sorted[sorted.length - 1];
-    const predictedStart = addDays(latest.start_date, avgCycleLength);
+    const predictedStart = predictNextPeriodStart(latest.start_date, avgCycleLength, today);
     const predictedEnd = addDays(predictedStart, avgPeriodLength - 1);
 
     if (date >= predictedStart && date <= predictedEnd) {

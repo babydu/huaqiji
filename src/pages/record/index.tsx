@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useCycleStore } from '@/store/cycle-store';
@@ -7,7 +7,7 @@ import { useSettingsStore } from '@/store/settings-store';
 import { useAuthStore } from '@/store/auth-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
-import { getDayInfo, getPhaseStyle, hexToRgba } from '@/lib/cycle-utils';
+import { getDayInfo, getPhaseStyle, hexToRgba, daysBetween, toDateStr } from '@/lib/cycle-utils';
 import { useTheme } from '@/store/theme-store';
 import type { DailySymptom } from '@/api/symptoms';
 
@@ -26,17 +26,12 @@ export default function RecordPage() {
     items: cycles,
     loaded: cyclesLoaded,
     fetch: fetchCycles,
-    add: addCycle,
     update: updateCycle,
     getLatestCycle,
     getAverageCycleLength,
   } = useCycleStore();
   const { data: settings, fetch: fetchSettings } = useSettingsStore();
   const { items: recentSymptoms, fetchRecent } = useSymptomStore();
-
-  const [isInPeriod, setIsInPeriod] = useState(false);
-  const [periodStart, setPeriodStart] = useState<string | null>(null);
-  const [periodDays, setPeriodDays] = useState(0);
 
   useEffect(() => {
     if (authLoaded && !user) {
@@ -58,42 +53,32 @@ export default function RecordPage() {
 
   const latestCycle = getLatestCycle();
 
-  useEffect(() => {
-    if (latestCycle) {
-      if (!latestCycle.end_date) {
-        setIsInPeriod(true);
-        setPeriodStart(latestCycle.start_date);
-        const today = new Date().toISOString().split('T')[0];
-        const days =
-          Math.round(
-            (new Date(today).getTime() - new Date(latestCycle.start_date).getTime()) / 86400000,
-          ) + 1;
-        setPeriodDays(days);
-      } else {
-        setIsInPeriod(false);
-        setPeriodStart(null);
-        setPeriodDays(0);
-      }
-    } else {
-      setIsInPeriod(false);
-    }
-  }, [latestCycle]);
+  const todayStr = toDateStr(new Date());
+
+  /* 今日记录卡展示态：统一用「今天是否落在某经期区间」判定（与日历/徽章同一事实源），
+     当天标记结束的经期不再退化为「开始经期并记录」（防重复创建周期） */
+  const activePeriodCycle = useMemo(
+    () =>
+      cycles.find((x) => x.start_date <= todayStr && (!x.end_date || x.end_date >= todayStr)) ??
+      null,
+    [cycles, todayStr],
+  );
+  const isInPeriod = activePeriodCycle !== null;
+  const periodStart = activePeriodCycle ? activePeriodCycle.start_date : null;
+  const periodDays = activePeriodCycle ? daysBetween(activePeriodCycle.start_date, todayStr) + 1 : 0;
+  /* 「经期结束」仅在进行中周期存在（end_date 为空）时可点；当天已标记结束的经期不再提供结束入口，防重复创建 */
+  const canEndPeriod = latestCycle !== null && !latestCycle.end_date;
 
   const handlePeriodToggle = async () => {
     if (!user) {
       redirectToLogin('/pages/record/index');
       return;
     }
-    const today = new Date().toISOString().split('T')[0];
+    if (!latestCycle || latestCycle.end_date) return;
     try {
       Taro.showLoading({ title: '保存中...', mask: true });
-      if (isInPeriod && latestCycle) {
-        await updateCycle(latestCycle.id, { end_date: today });
-        Taro.showToast({ title: '经期已结束', icon: 'success' });
-      } else {
-        await addCycle({ user_id: user.id, start_date: today });
-        Taro.showToast({ title: '已记录经期开始', icon: 'success' });
-      }
+      await updateCycle(latestCycle.id, { end_date: todayStr });
+      Taro.showToast({ title: '经期已结束', icon: 'success' });
       fetchCycles();
     } catch (e) {
       Taro.showToast({ title: (e as Error).message, icon: 'none' });
@@ -102,7 +87,6 @@ export default function RecordPage() {
     }
   };
 
-  const todayStr = new Date().toISOString().split('T')[0];
   const goTodayRecord = (markPeriod = false) => {
     Taro.navigateTo({
       url: `/pages/symptom-record/index?date=${todayStr}${markPeriod ? '&markPeriod=1' : ''}`,
@@ -186,9 +170,7 @@ export default function RecordPage() {
   /* 某日期是否处于经期内及第几天（区间判定，与日历/首页一致） */
   const periodDayOf = (dateStr: string) => {
     const c = cycles.find((x) => x.start_date <= dateStr && (!x.end_date || x.end_date >= dateStr));
-    return c
-      ? Math.round((new Date(dateStr).getTime() - new Date(c.start_date).getTime()) / 86400000) + 1
-      : null;
+    return c ? daysBetween(c.start_date, dateStr) + 1 : null;
   };
 
   /* 今日记录卡右上角阶段徽章：今天处于经期区间一律显示「经期 · 第 N 天」，
@@ -277,15 +259,17 @@ export default function RecordPage() {
                     记录今日症状
                   </Text>
                 </View>
-                <View
-                  className="px-4 py-3 rounded-2xl flex items-center justify-center btn-press"
-                  style={{ backgroundColor: hexToRgba(COLOR.period, 0.1) }}
-                  onClick={handlePeriodToggle}
-                >
-                  <Text className="text-sm font-bold" style={{ color: COLOR.period }}>
-                    经期结束
-                  </Text>
-                </View>
+                {canEndPeriod && (
+                  <View
+                    className="px-4 py-3 rounded-2xl flex items-center justify-center btn-press"
+                    style={{ backgroundColor: hexToRgba(COLOR.period, 0.1) }}
+                    onClick={handlePeriodToggle}
+                  >
+                    <Text className="text-sm font-bold" style={{ color: COLOR.period }}>
+                      经期结束
+                    </Text>
+                  </View>
+                )}
               </View>
             </View>
           ) : (
