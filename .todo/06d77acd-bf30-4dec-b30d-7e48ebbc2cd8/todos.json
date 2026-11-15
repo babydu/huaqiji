@@ -1,0 +1,47 @@
+[
+  {
+    "content": "新建 CycleTrendLine 折线图组件（纯 View/CSS + atan2 连线）",
+    "id": "c1",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "health-analysis 改造：趋势三分支/信号频次条/±标准差/波动范围标注",
+    "id": "c2",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "validate 双绿 + dev 确认",
+    "id": "c3",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "验证链路：空态 → 造 8 周期+6 症状 → 数据态+墨夜黑 → 删至 2 条降级 → 清理回读+空态回落",
+    "id": "c4",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "AGENTS.md 更新 + 交付总结 + CompleteTask",
+    "id": "c5",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  }
+]

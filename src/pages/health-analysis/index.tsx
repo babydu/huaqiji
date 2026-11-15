@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
 import { daysBetween, hexToRgba } from '@/lib/cycle-utils';
+import CycleTrendLine from '@/components/CycleTrendLine';
 import { useTheme } from '@/store/theme-store';
 
 export default function HealthAnalysisPage() {
@@ -45,6 +46,7 @@ export default function HealthAnalysisPage() {
     return Math.round(total / withEnd.length);
   }, [cycles]);
 
+  /* 周期长度序列（最多 12 个）+ 各周期开始日标签（折线图 X 轴）+ 波动范围 */
   const cycleLengths = useMemo(() => {
     if (cycles.length < 2) return [];
     const sorted = [...cycles].sort((a, b) => a.start_date.localeCompare(b.start_date));
@@ -53,8 +55,27 @@ export default function HealthAnalysisPage() {
       const diff = daysBetween(sorted[i - 1].start_date, sorted[i].start_date);
       if (diff >= 20 && diff <= 45) lengths.push(diff);
     }
-    return lengths.slice(-6);
+    return lengths.slice(-12);
   }, [cycles]);
+
+  const cycleTrendLabels = useMemo(() => {
+    if (cycles.length < 2) return [];
+    const sorted = [...cycles].sort((a, b) => a.start_date.localeCompare(b.start_date));
+    const labels: string[] = [];
+    for (let i = 1; i < sorted.length; i++) {
+      const diff = daysBetween(sorted[i - 1].start_date, sorted[i].start_date);
+      if (diff >= 20 && diff <= 45) {
+        const d = new Date(sorted[i].start_date);
+        labels.push(`${d.getMonth() + 1}/${d.getDate()}`);
+      }
+    }
+    return labels.slice(-12);
+  }, [cycles]);
+
+  const cycleRange = useMemo(() => {
+    if (cycleLengths.length < 3) return null;
+    return Math.max(...cycleLengths) - Math.min(...cycleLengths);
+  }, [cycleLengths]);
 
   const regularity = useMemo(() => {
     if (cycleLengths.length < 3) return null;
@@ -62,9 +83,9 @@ export default function HealthAnalysisPage() {
     const variance =
       cycleLengths.reduce((sum, l) => sum + (l - avg) ** 2, 0) / cycleLengths.length;
     const stdDev = Math.sqrt(variance);
-    if (stdDev <= 2) return { label: '规律', color: '#5FB899', desc: '周期很稳定，继续保持' };
-    if (stdDev <= 4) return { label: '较规律', color: '#F0B95E', desc: '轻微波动，属于正常范围' };
-    return { label: '不规律', color: '#E05A7E', desc: '波动较大，持续观察或咨询医生' };
+    if (stdDev <= 2) return { label: '规律', color: '#5FB899', desc: '周期很稳定，继续保持', stdDev };
+    if (stdDev <= 4) return { label: '较规律', color: '#F0B95E', desc: '轻微波动，属于正常范围', stdDev };
+    return { label: '不规律', color: '#E05A7E', desc: '波动较大，持续观察或咨询医生', stdDev };
   }, [cycleLengths]);
 
   /* 经期天数分布：有结束日的周期按持续天数分四桶（经期语义色，跨主题恒定） */
@@ -86,6 +107,15 @@ export default function HealthAnalysisPage() {
     return buckets;
   }, [cycles]);
   const periodBucketsTotal = periodBuckets.reduce((sum, b) => sum + b.count, 0);
+
+  /* 经期天数波动：最短–最长（仅完整周期参与） */
+  const periodLengthRange = useMemo(() => {
+    const days = cycles
+      .filter((c) => c.end_date)
+      .map((c) => daysBetween(c.start_date, c.end_date!) + 1);
+    if (days.length < 2) return null;
+    return `${Math.min(...days)}–${Math.max(...days)} 天`;
+  }, [cycles]);
 
   /* 近 3 个月症状统计（fetchRecent(90) 已限定范围） */
   const symptomStats = useMemo(() => {
@@ -120,6 +150,25 @@ export default function HealthAnalysisPage() {
     };
   }, [symptoms]);
 
+  /* 身体信号频次：从现有记录字段派生（痛经 / 经量偏多 / 情绪波动），按频次降序 */
+  const signalList = useMemo(() => {
+    const counts = {
+      pain: symptomStats.painDays,
+      heavyFlow: symptomStats.flowCounts.heavy,
+      moodSwing: symptomStats.moodList
+        .filter((m) => ['sad', 'anxious', 'irritable'].includes(m.key))
+        .reduce((sum, m) => sum + m.count, 0),
+    };
+    const entries: { key: string; count: number }[] = [
+      { key: 'pain', count: counts.pain },
+      { key: 'heavyFlow', count: counts.heavyFlow },
+      { key: 'moodSwing', count: counts.moodSwing },
+    ];
+    return entries
+      .filter((e) => e.count > 0)
+      .sort((a, b) => b.count - a.count);
+  }, [symptomStats]);
+
   const moodMeta: Record<string, { label: string; icon: string; color: string }> = {
     happy: { label: '开心', icon: 'i-lucide-smile', color: COLOR.moodHappy },
     calm: { label: '平静', icon: 'i-lucide-leaf', color: COLOR.moodCalm },
@@ -137,6 +186,11 @@ export default function HealthAnalysisPage() {
     { key: 'medium', label: '中等', color: hexToRgba(COLOR.period, 0.6) },
     { key: 'heavy', label: '大量', color: COLOR.period },
   ] as const;
+  const signalMeta: Record<string, { label: string; color: string; icon: string }> = {
+    pain: { label: '痛经', color: COLOR.painModerate, icon: 'i-lucide-zap' },
+    heavyFlow: { label: '经量偏多', color: COLOR.period, icon: 'i-lucide-droplets' },
+    moodSwing: { label: '情绪波动', color: COLOR.moodAnxious, icon: 'i-lucide-cloud-lightning' },
+  };
 
   if (!authLoaded || !cyclesLoaded) {
     return (
@@ -147,6 +201,8 @@ export default function HealthAnalysisPage() {
   }
 
   const hasAnyData = cycles.length > 0 || symptoms.length > 0;
+  const trendMax = cycleLengths.length > 0 ? Math.max(...cycleLengths) : 0;
+  const trendMin = cycleLengths.length > 0 ? Math.min(...cycleLengths) : 0;
 
   return (
     <View className={`min-h-screen page-gradient-head pb-6 theme-${themeKey}`}>
@@ -232,9 +288,14 @@ export default function HealthAnalysisPage() {
             {/* 规律性 */}
             {regularity ? (
               <View className="card-soft p-5">
-                <Text className="text-base font-bold block mb-3" style={{ color: COLOR.foreground }}>
-                  周期规律性
-                </Text>
+                <View className="flex items-center justify-between mb-3">
+                  <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>
+                    周期规律性
+                  </Text>
+                  <Text className="text-sm font-bold" style={{ color: regularity.color }}>
+                    ±{regularity.stdDev.toFixed(1)} 天
+                  </Text>
+                </View>
                 <View className="flex items-center gap-3">
                   <View
                     className="w-12 h-12 rounded-full flex items-center justify-center"
@@ -268,48 +329,105 @@ export default function HealthAnalysisPage() {
               </View>
             )}
 
-            {/* 周期长度趋势 */}
+            {/* 周期长度趋势：≥3 周期折线图，1–2 周期降级柱状图 */}
             {cycleLengths.length > 0 && (
               <View className="card-soft p-5">
-                <Text className="text-base font-bold block mb-4" style={{ color: COLOR.foreground }}>
+                <Text className="text-base font-bold block" style={{ color: COLOR.foreground }}>
                   周期长度趋势
                 </Text>
-                <View className="flex items-end gap-2" style={{ height: '100px' }}>
-                  {cycleLengths.map((len, idx) => {
-                    const maxLen = Math.max(...cycleLengths);
-                    const minLen = Math.min(...cycleLengths);
-                    const range = maxLen - minLen || 1;
-                    const height = 30 + ((len - minLen) / range) * 60;
-                    const isLast = idx === cycleLengths.length - 1;
-                    return (
-                      <View key={idx} className="flex-1 flex flex-col items-center gap-1">
-                        <Text
-                          className="text-xs font-bold"
-                          style={{ color: isLast ? COLOR.primary : COLOR.mutedForeground }}
-                        >
-                          {len}
-                        </Text>
+                <Text className="text-xs block mt-1 mb-4" style={{ color: COLOR.mutedForeground }}>
+                  {cycleLengths.length >= 3
+                    ? `最近 ${cycleLengths.length} 个周期长度走势`
+                    : '记录 3 个周期后解锁趋势折线'}
+                </Text>
+                {cycleLengths.length >= 3 && cycleTrendLabels.length === cycleLengths.length ? (
+                  <View>
+                    <CycleTrendLine
+                      values={cycleLengths}
+                      labels={cycleTrendLabels}
+                      lineColor={COLOR.primary}
+                      highlightColor={COLOR.primaryDeep}
+                    />
+                    {cycleRange !== null && (
+                      <View className="flex justify-center gap-4 mt-4">
+                        <View className="text-center">
+                          <Text className="text-sm font-bold block" style={{ color: COLOR.primary }}>
+                            {cycleRange}
+                          </Text>
+                          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                            波动范围(天)
+                          </Text>
+                        </View>
                         <View
-                          className="w-full rounded-t-lg"
-                          style={{
-                            height: `${height}%`,
-                            background: isLast ? GRADIENT_BUTTON : `${COLOR.predict}`,
-                            minHeight: '8px',
-                          }}
+                          className="self-center"
+                          style={{ width: '1px', height: '24px', backgroundColor: COLOR.border }}
                         />
+                        <View className="text-center">
+                          <Text className="text-sm font-bold block" style={{ color: COLOR.primary }}>
+                            {trendMax}
+                          </Text>
+                          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                            最长(天)
+                          </Text>
+                        </View>
+                        <View
+                          className="self-center"
+                          style={{ width: '1px', height: '24px', backgroundColor: COLOR.border }}
+                        />
+                        <View className="text-center">
+                          <Text className="text-sm font-bold block" style={{ color: COLOR.primary }}>
+                            {trendMin}
+                          </Text>
+                          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                            最短(天)
+                          </Text>
+                        </View>
                       </View>
-                    );
-                  })}
-                </View>
+                    )}
+                  </View>
+                ) : (
+                  <View className="flex items-end gap-2" style={{ height: '100px' }}>
+                    {cycleLengths.map((len, idx) => {
+                      const range = trendMax - trendMin || 1;
+                      const height = 30 + ((len - trendMin) / range) * 60;
+                      const isLast = idx === cycleLengths.length - 1;
+                      return (
+                        <View key={idx} className="flex-1 flex flex-col items-center gap-1">
+                          <Text
+                            className="text-xs font-bold"
+                            style={{ color: isLast ? COLOR.primary : COLOR.mutedForeground }}
+                          >
+                            {len}
+                          </Text>
+                          <View
+                            className="w-full rounded-t-lg"
+                            style={{
+                              height: `${height}%`,
+                              background: isLast ? GRADIENT_BUTTON : `${COLOR.predict}`,
+                              minHeight: '8px',
+                            }}
+                          />
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
               </View>
             )}
 
             {/* 经期天数分布 */}
             {periodBucketsTotal > 0 && (
               <View className="card-soft p-5">
-                <Text className="text-base font-bold block" style={{ color: COLOR.foreground }}>
-                  经期天数分布
-                </Text>
+                <View className="flex items-center justify-between">
+                  <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>
+                    经期天数分布
+                  </Text>
+                  {periodLengthRange && (
+                    <Text className="text-xs font-bold" style={{ color: COLOR.period }}>
+                      波动 {periodLengthRange}
+                    </Text>
+                  )}
+                </View>
                 <Text className="text-xs block mt-1 mb-4" style={{ color: COLOR.mutedForeground }}>
                   共 {periodBucketsTotal} 个完整周期
                 </Text>
@@ -389,6 +507,54 @@ export default function HealthAnalysisPage() {
                       </Text>
                     )}
                   </View>
+
+                  {/* 身体信号频次 */}
+                  {signalList.length > 0 && (
+                    <View>
+                      <Text className="text-sm block mb-3" style={{ color: COLOR.foreground }}>
+                        身体信号频次
+                      </Text>
+                      <View className="space-y-2">
+                        {signalList.map((s) => {
+                          const meta = signalMeta[s.key];
+                          const maxCount = signalList[0].count;
+                          const pct = Math.round((s.count / maxCount) * 100);
+                          return (
+                            <View key={s.key} className="flex items-center gap-2">
+                              <View
+                                className={meta?.icon ?? 'i-lucide-activity'}
+                                style={{ width: '14px', height: '14px', color: meta?.color ?? COLOR.primary }}
+                              />
+                              <Text
+                                className="text-sm"
+                                style={{ width: '62px', color: COLOR.foreground, flexShrink: 0 }}
+                              >
+                                {meta?.label ?? s.key}
+                              </Text>
+                              <View
+                                className="flex-1 h-2 rounded-full overflow-hidden"
+                                style={{ backgroundColor: COLOR.primarySoft }}
+                              >
+                                <View
+                                  className="h-full rounded-full"
+                                  style={{
+                                    width: `${pct}%`,
+                                    backgroundColor: meta?.color ?? COLOR.primary,
+                                  }}
+                                />
+                              </View>
+                              <Text
+                                className="text-xs"
+                                style={{ width: '24px', textAlign: 'right', color: COLOR.mutedForeground }}
+                              >
+                                ×{s.count}
+                              </Text>
+                            </View>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  )}
 
                   {/* 经量分布 */}
                   {symptomStats.flowTotal > 0 && (
