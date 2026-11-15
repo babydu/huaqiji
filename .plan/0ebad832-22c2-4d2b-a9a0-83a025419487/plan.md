@@ -2,92 +2,79 @@
 
 ## 1. 改动目标
 
-消除首页「今日行动卡」右下角与底部导航「记录」页签功能重复的常驻 CTA 胶囊按钮。当初删除首页三张快捷按钮确立的原则是「不在首页设与底部导航重复的记录入口」，行动卡的胶囊按钮（开始记录/记录今天/记录今日状态）违背了这一原则，需要按「纯信息展示」或「移除合并」二选一收敛。
+在新功能开发前做一次全面复盘：修复周期预测算法的结构性缺陷（预测日过期不滚动、两处预测计算不同源）、消除日期算术的时区隐患、收敛记录页残留的双轨状态，让核心数据层变成可被新功能（健康分析增强、周期提醒等）安全复用的单一事实源。
 
 ## 2. 现状 vs 目标
 
-| | 现状 | 目标（由确认卡选定的方案为准） |
+| 问题 | 现状 | 目标 |
 |---|---|---|
-| 行动卡形态 | 横向卡：阶段图标圆 + 标题/描述 + **右下角渐变胶囊按钮**（常驻），整卡可点跳合并记录页 | 方案 B：整卡移除；方案 A：降级为纯信息行，无任何按钮元素 |
-| 引导信息分布 | 行动卡 desc 与状态卡底部贴心语条**同源重复**（同用 phaseStyle.tagline）；unknown 阶段引导与状态卡「记录第一次经期」白底按钮重复 | 方案 B：引导完全由状态卡承载，零重复；方案 A：行动指令与贴心语做文案分工 |
-| 首页记录入口 | 行动卡整卡 + 胶囊按钮 + 日历点日期，另有底部「记录」Tab | 方案 B：日历点日期 + 底部「记录」Tab（记录页今日记录卡是今日快捷记录主入口）；方案 A：引导条整卡轻点 + 日历 + 底部 Tab |
+| 预测日过期不滚动（P1） | `predictNextPeriod` 只算 `最近周期开始日 + 平均周期`，若最近周期较旧，预测日停在过去：daysUntil 为负、首页「经期将至」提示失真、排卵日也算在过去 | 预测日向后滚动到未来最近一次，daysUntil 恒 ≥0，提示语义正确 |
+| 预测计算双源（P1） | store 的 `predictNextPeriod`（latestStart+avg）与 cycle-utils 的 `getDayInfo` 预测经期起点各自实现，属「isInPeriod 双轨」教训的同类隐患，改一处漏一处 | 预测起点统一为 cycle-utils 单一纯函数，store 与 getDayInfo 共用 |
+| 日期算术时区隐患（P2） | store 用 `new Date('YYYY-MM-DD').getTime()`（UTC 午夜）与本地午夜 `today` 相减，跨时区可差一天；record 页 `periodDayOf` 同样写法 | 统一改用 cycle-utils 已导出的 `daysBetween/addDays`（本地安全实现），删除散落的重复算术 |
+| record 页 state 双轨（P2） | 「经期开始于/陪伴天数」仍是 useState+useEffect（基于 end_date 判空），徽章已用区间判定，两套判定并存 | 展示值改为 useMemo 派生（同一区间事实源），删除多余 state/effect |
+| 平均周期窗口硬编码（P3） | 20–45 天过滤窗口内联在 store | 提为 cycle-utils 导出常量，供后续新功能引用 |
 
-## 3. 视觉风格（两套取向，供确认卡选定）
+## 3. 视觉说明
 
-### 方案 B：极简聚焦（推荐）
-- 首页区块收敛为「状态卡 → 日历 → 免责声明」，视觉重心完全回到状态卡的阶段渐变流
-- 减去约 70px 高的常驻信息区块，留白更透气、滚动更短，首页回归「看周期状态 + 查日历」的定位
-- 状态卡不做额外改动：阶段渐变随周期流动、徽章、底部贴心语条（含「经期将至提前准备」「坚持记录预测会越来越准」等引导）已完整覆盖行动卡的信息价值
-- 理由：行动卡的全部信息（阶段名=徽章、贴心语=底部条、unknown 引导=无数据按钮）在状态卡中均已存在，行动卡是同一信息的二次表达，其唯一增量「今日快捷跳转」恰是与底部 Tab 重复的部分
-
-### 方案 A：轻引导条
-- 行动卡降级为一条矮信息行：左侧阶段色小图标圆 + 一行「今日行动指令」文案（如「记一下今天的经量与感受」「提前备好卫生用品，记得来记录」），右侧仅一个很淡的箭头小图标暗示可轻点，无胶囊、无渐变按钮
-- 卡片高度从约 70px 压到约 48px，视觉上从「操作卡」弱化为「信息行」
-- 文案与状态卡贴心语做分工：贴心语管情绪关怀（「情绪可能有些波动，这很正常」），引导条管今日该做的事，消除同源重复感
+本轮无视觉改动、无新增 UI 元素；仅一处连带影响：预测滚动修复后，「距下次经期」的天数从可能为负变为恒为未来天数，文案与样式不变。
 
 ## 4. 改动点说明
 
-### 若选定方案 B（移除聚焦）
-- 首页删除 actionCard 的 useMemo 定义（六阶段分支 + fallback 对象）
-- 首页删除行动卡整卡渲染块
-- 首页删除 goTodayRecord 函数
-- 清理仅被行动卡使用的 import（getPhaseStyle、hexToRgba；getDayInfo/daysBetween 因状态卡与 cycleDay 仍在用而保留）
-- 状态卡组件、日历、免责声明、页面间距均不动（space-y-4 自动重排剩余区块）
-
-### 若选定方案 A（轻引导条）
-- actionCard useMemo 保留但字段改造：各阶段 title 换成单一行动指令文案（unknown→记下经期开始的日子；经期中→记今天的经量与感受；经期将至→提前备好卫生用品；其他阶段→顺手记一笔今日状态）；删除 cta 字段；desc 移除
-- 渲染块删除右侧渐变胶囊按钮，改为淡色小箭头；保留阶段色图标圆；整卡 onClick 保留 goTodayRecord（markPeriod 逻辑不变）
-- 状态卡不动
+1. `src/lib/cycle-utils.ts` 新增纯函数 `predictNextPeriodStart(latestStartDate, avgCycleLength, todayDate)`：从最近周期开始日起按平均周期步进滚动，返回第一个 > 今天 的预测开始日；并导出常量 `MIN_CYCLE_LENGTH = 20`、`MAX_CYCLE_LENGTH = 45`
+2. `getDayInfo` 内部的预测经期起点改为调用该纯函数（预测区间、安全期、黄体期判定随之统一为「未来最近一次预测」）
+3. `src/store/cycle-store.ts`：`predictNextPeriod` 改用上述纯函数（daysUntil ≥ 0 恒成立）；`getOvulationDate` 基于新预测日；`getAverageCycleLength` 引用新常量；日期算术全部换成 `daysBetween`，删掉本地 `new Date(...).getTime()` 写法
+4. `src/pages/record/index.tsx`：`periodDayOf` 改用 `daysBetween`；`isInPeriod/periodStart/periodDays` 三个 state + 对应 useEffect 改为 useMemo 派生值（判定基准与徽章一致：今天是否落在某经期区间），`handlePeriodToggle` 的「是否有进行中周期」语义保留（基于 end_date 判空）
+5. 消费侧（首页、CycleStatusCard、Calendar、合并记录页）不改代码，自动受益于数据层修复
 
 ## 5. 影响面与调用链
 
 ```
-首页 src/pages/index/index.tsx
-├─ actionCard useMemo (行86-132)        ← 方案B 整删 / 方案A 改字段
-├─ goTodayRecord (行134-139)            ← 方案B 删 / 方案A 保留
-├─ imports (getPhaseStyle/hexToRgba)    ← 方案B 删 / 方案A 保留
-├─ 渲染: CycleStatusCard (行170-177)     ← 不动（徽章+贴心语已含引导）
-├─ 渲染: Calendar (行180-187)            ← 不动（onDayTap 跳合并页是独立入口）
-├─ 渲染: 行动卡 (行190-219)              ← 方案B 整删 / 方案A 改纯信息行
-└─ 渲染: 免责声明 (行222-230)            ← 不动
+src/lib/cycle-utils.ts
+├─ 新增 predictNextPeriodStart 纯函数 + MIN/MAX_CYCLE_LENGTH 常量
+├─ getDayInfo：predictedStart 改为共用预测函数 ← 影响：预测经期/安全期/黄体期区间整体「后移到未来」
+└─ daysBetween/addDays（已有）→ 被 store/record 页复用
 
-记录主链路（不动）：底部 Tab「记录」→ record 页今日记录卡按钮 → 合并记录页
-日历链路（不动）：首页日历点任意日期 → 合并记录页（date 参数）
-record 页内同名 goTodayRecord (行106-110) 为独立函数 → 不受影响
+src/store/cycle-store.ts
+├─ predictNextPeriod → 调 predictNextPeriodStart（daysUntil ≥ 0）
+├─ getOvulationDate → 基于新预测日（排卵日 = 预测经期 − 14 天，不变）
+├─ getAverageCycleLength → 引用常量
+└─ 消费方：首页 CycleStatusCard（距下次经期/排卵日）、行动卡已移除、Calendar（预测经期虚线圈/排卵/易孕/安全样式）
+
+src/pages/record/index.tsx
+├─ periodDayOf → daysBetween
+├─ isInPeriod/periodStart/periodDays：state+effect → useMemo 派生
+└─ 今日记录卡文案/按钮/chips 渲染不变
+
+src/pages/symptom-record/index.tsx、src/components/*：不改
 ```
 
 ## 6. 涉及文件定位
 
-- `src/pages/index/index.tsx`：actionCard useMemo（行 86-132）、goTodayRecord（行 134-139）、行动卡渲染块（行 190-219）、顶部 imports 区（getPhaseStyle/hexToRgba 引入行）
-- 方案 B 无其他文件改动；方案 A 亦仅此一个文件
+- `src/lib/cycle-utils.ts`（新增函数/常量；getDayInfo 预测段改造）
+- `src/store/cycle-store.ts`（predictNextPeriod / getOvulationDate / getAverageCycleLength / 日期算术替换）
+- `src/pages/record/index.tsx`（periodDayOf 替换；state → 派生重构）
 
 ## 7. 回归与兼容风险
 
 | 风险点 | 是否破坏现有行为 | 应对策略 | 需回归验证的点 |
 |---|---|---|---|
-| 首页失去「今日快捷记录」整卡入口 | 不破坏：底部「记录」Tab 的今日记录卡即是今日快捷记录入口，且日历点今日日期同样可达 | 方案 B 接受；方案 A 保留整卡轻点 | 从底部 Tab 进入记录页 → 点「记录今日症状/开始经期并记录」链路正常 |
-| unknown 阶段引导丢失 | 不破坏：状态卡无数据态已有「+ 记录第一次经期」白底按钮（跳记录页） | 无 | 无数据账号首页确认引导按钮仍在 |
-| 删 import 后残留引用 | 会编译报错 | validate 双绿把关 | tsc/eslint 通过 |
-| 日历 onDayTap 被误删 | 会破坏 | 改动只动行动卡块，不碰日历块 | 日历点日期仍能进合并页 |
+| 预测区间整体后移：旧周期数据用户的日历「预测经期/安全期/黄体」样式位置变化 | 属正确性修复（原位置停在过去属缺陷） | 云端造 2 条旧周期测试数据回归 | 日历预测虚线圈落在未来；首页「距下次经期」为正数天 |
+| daysBetween 与原 `new Date()` 算术结果差异（±1 天） | 时区相关边缘差 | 执行首步先读 cycle-utils 现正文确认 daysBetween 实现为本地安全后再替换；用同一组日期对拍 | 经期第 N 天标记、周期天数与改前一致（同一时区下） |
+| record 页 state→派生重构引入渲染差异 | 低 | validate 双绿 + 页面交互走查 | 今日记录卡徽章/文案/按钮/结束操作全流程 |
+| getDayInfo 依赖签名变化影响 Calendar/首页/合并页调用方 | 不改签名仅改内部 | 无需调用方适配 | 日历着色、首页阶段文案 |
 
 ## 8. 验收标准
 
-- [ ] 首页不再出现任何与底部「记录」Tab 功能重复的常驻按钮/胶囊（核心红线）
-- [ ] 方案 B：首页区块为状态卡 + 日历 + 免责声明，行动卡完全消失，间距自然
-- [ ] 方案 A：原行动卡位置为纯信息行（无胶囊/渐变按钮），整卡轻点仍可进入合并记录页
-- [ ] 日历点任意日期仍可跳合并记录页（独立入口保全）
-- [ ] 底部「记录」Tab → 今日记录卡按钮 → 合并页链路不受影响
-- [ ] `pnpm run validate` 双绿（eslint + tsc）
-- [ ] 截图首页确认视觉效果（手机视口）
+- [ ] 造 2 条间隔 ~28 天、最近一条在 40 天前的周期数据：首页「距下次经期」显示正数天（非「待预测」/负数），日历出现未来预测经期虚线圈
+- [ ] 首页「排卵日」= 新预测经期前 14 天，为未来日期
+- [ ] 记录页今日记录卡各状态（无数据/进行中/当天已结束）文案与按钮行为与改前一致
+- [ ] 日历经期实心/预测虚线/排卵/易孕/安全样式与改前一致（同数据下仅预测区间位置修正）
+- [ ] `pnpm run validate` 双绿
+- [ ] 截图首页/记录页确认无视觉回归
+- [ ] 测试数据清理并回读确认
 
 ## 9. 不改动范围
 
-- 状态卡组件 `CycleStatusCard.tsx`（渐变流/徽章/贴心语/无数据按钮保持现状）
-- 记录页、合并记录页、record 页内的跳转函数
-- cycle-utils 阶段映射、主题系统、数据库、其余页面
-
-## 10. 验证方式
-
-1. `pnpm run validate` 双绿
-2. `pnpm run dev` 运行中（3015）
-3. `meoo-cli read-browser-screenshot --source browser --h5=true --path "/"` 截图首页，确认所选方案的视觉落地与无重复按钮
+- SymptomForm 体温范围校验、symptom-store 并发保护策略、IS_DEV 免登录分支统一（记录为新功能候选，不纳入本轮）
+- 主题系统、数据库 schema、app.config.ts、合并记录页与合并流程、知识库/健康分析页
+- 所有 UI 组件的视觉样式
