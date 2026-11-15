@@ -1,7 +1,7 @@
 [
   {
-    "content": "cycle-utils：新增 predictNextPeriodStart 纯函数 + MIN/MAX_CYCLE_LENGTH 常量 + getDayInfo 预测段统一",
-    "id": "f1",
+    "content": "首页新增健康分析入口行（index.tsx 日历与免责声明之间）",
+    "id": "h1",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -9,8 +9,8 @@
     "status": "completed"
   },
   {
-    "content": "cycle-store：predictNextPeriod/getOvulationDate/getAverageCycleLength 改造 + 日期算术替换",
-    "id": "f2",
+    "content": "health-analysis 页增强重写：经期天数分布/经量分布/情绪占比/痛经分级/页面级空态/IS_DEV 分支/daysBetween 替换",
+    "id": "h2",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -18,8 +18,8 @@
     "status": "completed"
   },
   {
-    "content": "record 页：periodDayOf 换 daysBetween + isInPeriod/periodStart/periodDays state→派生 + toggle 收敛",
-    "id": "f3",
+    "content": "validate 双绿 + dev 确认",
+    "id": "h3",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -27,17 +27,8 @@
     "status": "completed"
   },
   {
-    "content": "validate 双绿 + dev 运行",
-    "id": "f4",
-    "priority": "high",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "云端造旧周期测试数据 → 截图验证预测滚动/日历样式/记录页回归 → 清理数据",
-    "id": "f5",
+    "content": "空态截图 → 云端造 4 周期+6 症状 → 数据态/主题切换截图 → 清理数据回读",
+    "id": "h4",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -46,7 +37,7 @@
   },
   {
     "content": "AGENTS.md 更新 + 交付总结 + CompleteTask",
-    "id": "f6",
+    "id": "h5",
     "priority": "high",
     "skills": [
       "taro-project"

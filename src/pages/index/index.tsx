@@ -6,7 +6,7 @@ import { CycleStatusCard } from '@/components/CycleStatusCard';
 import { useCycleStore } from '@/store/cycle-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useSettingsStore } from '@/store/settings-store';
-import { getDayInfo, daysBetween } from '@/lib/cycle-utils';
+import { getDayInfo, daysBetween, hexToRgba } from '@/lib/cycle-utils';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
 import { useTheme } from '@/store/theme-store';
@@ -129,6 +129,34 @@ export default function IndexPage() {
             Taro.navigateTo({ url: `/pages/symptom-record/index?date=${date}` });
           }}
         />
+
+        {/* 健康分析入口 */}
+        <View
+          className="card-soft flex items-center gap-3 px-4 py-3 btn-press"
+          onClick={() => Taro.navigateTo({ url: '/pages/health-analysis/index' })}
+        >
+          <View
+            className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+            style={{ backgroundColor: hexToRgba(COLOR.primary, 0.1) }}
+          >
+            <View
+              className="i-lucide-bar-chart-3"
+              style={{ width: '20px', height: '20px', color: COLOR.primary }}
+            />
+          </View>
+          <View className="flex-1">
+            <Text className="text-base font-bold block" style={{ color: COLOR.foreground }}>
+              健康分析
+            </Text>
+            <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
+              周期规律与症状趋势
+            </Text>
+          </View>
+          <View
+            className="i-lucide-chevron-right"
+            style={{ width: '16px', height: '16px', color: COLOR.mutedForeground }}
+          />
+        </View>
 
         {/* 免责声明 */}
         <View className="flex items-center justify-center gap-1 pt-2">
