@@ -1,7 +1,17 @@
 [
   {
-    "content": "新建 CycleTrendLine 折线图组件（纯 View/CSS + atan2 连线）",
-    "id": "c1",
+    "content": "数据库迁移加 is_sample 列 + supabase/types.ts 同步",
+    "id": "s1",
+    "priority": "high",
+    "skills": [
+      "taro-project",
+      "meoo-cloud"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "新建 src/lib/sample-data.ts 示例数据生成器",
+    "id": "s2",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -9,8 +19,26 @@
     "status": "completed"
   },
   {
-    "content": "health-analysis 改造：趋势三分支/信号频次条/±标准差/波动范围标注",
-    "id": "c2",
+    "content": "api 层：insertSample/deleteSample×4 + upsertSymptom 补 is_sample:false",
+    "id": "s3",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "store 层：cycle/symptom store 新增 loadSampleData/clearSampleData",
+    "id": "s4",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "profile 页：菜单项三态 + handleSampleAction + fetchRecent",
+    "id": "s5",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -19,7 +47,7 @@
   },
   {
     "content": "validate 双绿 + dev 确认",
-    "id": "c3",
+    "id": "s6",
     "priority": "high",
     "skills": [
       "taro-project"
@@ -27,21 +55,21 @@
     "status": "completed"
   },
   {
-    "content": "验证链路：空态 → 造 8 周期+6 症状 → 数据态+墨夜黑 → 删至 2 条降级 → 清理回读+空态回落",
-    "id": "c4",
+    "content": "auto-test 验收：载入数据态 + 清除空态回落 + 真实数据保护断言",
+    "id": "s7",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "in_progress"
   },
   {
-    "content": "AGENTS.md 更新 + 交付总结 + CompleteTask",
-    "id": "c5",
+    "content": "清理痕迹 + AGENTS.md + 交付总结 + CompleteTask",
+    "id": "s8",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   }
 ]

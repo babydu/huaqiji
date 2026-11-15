@@ -45,3 +45,19 @@ export async function deleteCycle(id: string): Promise<void> {
     .eq('id', id);
   if (error) throw new Error(`删除经期记录失败: ${error.message}`);
 }
+
+/** 批量插入示例周期（is_sample 标记行，可整体清除） */
+export async function insertSampleCycles(rows: CycleInsert[]): Promise<void> {
+  const { error } = await supabase.from('cycles').insert(rows);
+  if (error) throw new Error(`载入示例周期失败: ${error.message}`);
+}
+
+/** 按标记清除当前用户的全部示例周期，真实记录不受影响 */
+export async function deleteSampleCycles(userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('cycles')
+    .delete()
+    .eq('user_id', userId)
+    .eq('is_sample', true);
+  if (error) throw new Error(`清除示例周期失败: ${error.message}`);
+}

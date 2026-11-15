@@ -4,8 +4,10 @@ import Taro, { useDidShow } from '@tarojs/taro';
 import { useAuthStore } from '@/store/auth-store';
 import { getProfile } from '@/api/profile';
 import { useCycleStore } from '@/store/cycle-store';
+import { useSymptomStore } from '@/store/symptom-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
+import { toDateStr } from '@/lib/cycle-utils';
 import { IS_DEV } from '@/presets/env';
 import { useTheme } from '@/store/theme-store';
 
@@ -65,7 +67,19 @@ export default function ProfilePage() {
       url: '/pages/settings/index',
     },
   ];
-  const { items: cycles, loaded: cyclesLoaded, fetch: fetchCycles } = useCycleStore();
+  const {
+    items: cycles,
+    loaded: cyclesLoaded,
+    fetch: fetchCycles,
+    loadSampleData,
+    clearSampleData,
+  } = useCycleStore();
+  const {
+    items: symptoms,
+    fetchRecent: fetchRecentSymptoms,
+    loadSampleData: loadSampleSymptoms,
+    clearSampleData: clearSampleSymptoms,
+  } = useSymptomStore();
   const { fetch: fetchSettings } = useSettingsStore();
 
   const [profileMeta, setProfileMeta] = useState<{ nickname: string | null; avatarUrl: string | null }>({
@@ -86,6 +100,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (user) {
       fetchCycles();
+      fetchRecentSymptoms(90);
       fetchSettings();
       fetchProfile();
     }
@@ -119,6 +134,90 @@ export default function ProfilePage() {
     Taro.navigateTo({ url: item.url });
   };
 
+  const [sampling, setSampling] = useState(false);
+
+  const sampleLoadItem = {
+    key: 'sample-load',
+    label: '载入示例数据',
+    desc: '看看记录和图表长什么样',
+    icon: 'i-lucide-sparkles',
+    bg: COLOR.primarySoft,
+    color: COLOR.primary,
+  };
+  const sampleClearItem = {
+    key: 'sample-clear',
+    label: '清除示例数据',
+    desc: '真实记录不受影响',
+    icon: 'i-lucide-eraser',
+    bg: '#F8F0E7',
+    color: '#D9925E',
+  };
+
+  /* 示例数据三态：无数据→载入入口；有示例→清除入口；只有真实数据→不显示 */
+  const hasSampleData = cycles.some((c) => c.is_sample) || symptoms.some((s) => s.is_sample);
+  const hasRealData = cycles.some((c) => !c.is_sample) || symptoms.some((s) => !s.is_sample);
+
+  const handleSampleAction = async () => {
+    if (sampling) return;
+    if (hasSampleData) {
+      const res = await Taro.showModal({
+        title: '清除示例数据',
+        content: '将删除全部示例记录，你自己录入的真实记录不受影响',
+        confirmText: '清除',
+        cancelText: '再想想',
+      });
+      if (!res.confirm) return;
+      setSampling(true);
+      Taro.showLoading({ title: '清除中...', mask: true });
+      try {
+        await Promise.all([clearSampleData(), clearSampleSymptoms()]);
+        Taro.hideLoading();
+        Taro.showToast({ title: '已清除示例数据', icon: 'success' });
+      } catch (e) {
+        Taro.hideLoading();
+        Taro.showModal({ title: '清除失败', content: (e as Error).message, showCancel: false });
+      } finally {
+        setSampling(false);
+      }
+      return;
+    }
+    const res = await Taro.showModal({
+      title: '载入示例数据',
+      content: '将写入一套约 4 个月的演示周期与症状记录，方便了解各项功能；之后可一键清除，且不会影响你自己录入的记录',
+      confirmText: '载入',
+      cancelText: '再想想',
+    });
+    if (!res.confirm) return;
+    setSampling(true);
+    Taro.showLoading({ title: '载入中...', mask: true });
+    try {
+      const today = toDateStr(new Date());
+      await Promise.all([loadSampleData(today), loadSampleSymptoms(today)]);
+      Taro.hideLoading();
+      const goRes = await Taro.showModal({
+        title: '示例数据已就绪',
+        content: '首页与「健康分析」已填入演示数据，去看看各类记录和图表长什么样',
+        confirmText: '去看看',
+        cancelText: '留在这里',
+      });
+      if (goRes.confirm) Taro.switchTab({ url: '/pages/index/index' });
+    } catch (e) {
+      Taro.hideLoading();
+      Taro.showModal({ title: '载入失败', content: (e as Error).message, showCancel: false });
+    } finally {
+      setSampling(false);
+    }
+  };
+
+  const sampleMenuItems: {
+    key: string;
+    label: string;
+    desc: string;
+    icon: string;
+    bg: string;
+    color: string;
+  }[] = !user ? [] : hasSampleData ? [sampleClearItem] : hasRealData ? [] : [sampleLoadItem];
+
   const meta = user?.user_metadata ?? {};
   const nickname = profileMeta.nickname || (meta as any).username || '微信用户';
   const avatarChar = nickname.slice(0, 1).toUpperCase();
@@ -138,7 +237,7 @@ export default function ProfilePage() {
     return maxStreak;
   })();
 
-  if (!authLoaded || !cyclesLoaded) {
+  if (!authLoaded || (user && !cyclesLoaded)) {
     return (
       <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">加载中...</Text>
@@ -249,6 +348,41 @@ export default function ProfilePage() {
       {/* 悬浮菜单卡 */}
       <View className="px-4 -mt-10 space-y-4">
         <View className="card-soft overflow-hidden">
+          {sampleMenuItems.map((item, idx) => (
+            <View
+              key={item.key}
+              className="flex items-center gap-3 px-4 py-4 btn-press"
+              style={{
+                borderBottom:
+                  idx < sampleMenuItems.length - 1 || menuItems.length > 0
+                    ? `1px solid ${COLOR.border}`
+                    : 'none',
+              }}
+              onClick={handleSampleAction}
+            >
+              <View
+                className="w-9 h-9 rounded-full flex items-center justify-center"
+                style={{ backgroundColor: item.bg }}
+              >
+                <View
+                  className={item.icon}
+                  style={{ width: '18px', height: '18px', color: item.color }}
+                />
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-medium block" style={{ color: COLOR.foreground }}>
+                  {item.label}
+                </Text>
+                <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                  {item.desc}
+                </Text>
+              </View>
+              <View
+                className="i-lucide-chevron-right"
+                style={{ width: '16px', height: '16px', color: COLOR.mutedForeground }}
+              />
+            </View>
+          ))}
           {menuItems.map((item, idx) => (
             <View
               key={item.key}

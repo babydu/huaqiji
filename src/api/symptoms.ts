@@ -33,7 +33,7 @@ export async function upsertSymptom(userId: string, date: string, input: Partial
   if (existing) {
     const { data, error } = await supabase
       .from('daily_symptoms')
-      .update({ ...input, updated_at: new Date().toISOString() })
+      .update({ ...input, is_sample: false, updated_at: new Date().toISOString() })
       .eq('id', existing.id)
       .select('*')
       .single();
@@ -55,4 +55,20 @@ export async function listRecentSymptoms(userId: string, days: number = 7): Prom
   const endDate = new Date().toISOString().split('T')[0];
   const startDate = new Date(Date.now() - days * 86400000).toISOString().split('T')[0];
   return listSymptoms(userId, startDate, endDate);
+}
+
+/** 批量插入示例症状（is_sample 标记行，可整体清除） */
+export async function insertSampleSymptoms(rows: DailySymptomInsert[]): Promise<void> {
+  const { error } = await supabase.from('daily_symptoms').insert(rows);
+  if (error) throw new Error(`载入示例症状失败: ${error.message}`);
+}
+
+/** 按标记清除当前用户的全部示例症状，真实记录不受影响 */
+export async function deleteSampleSymptoms(userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('daily_symptoms')
+    .delete()
+    .eq('user_id', userId)
+    .eq('is_sample', true);
+  if (error) throw new Error(`清除示例症状失败: ${error.message}`);
 }

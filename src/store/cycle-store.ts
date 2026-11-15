@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import * as cyclesApi from '@/api/cycles';
 import type { Cycle, CycleInsert, CycleUpdate } from '@/api/cycles';
 import { useAuthStore } from '@/store/auth-store';
+import { generateSampleCycleRows } from '@/lib/sample-data';
 import {
   addDays,
   daysBetween,
@@ -19,6 +20,8 @@ interface CycleState {
   add: (input: CycleInsert) => Promise<Cycle>;
   update: (id: string, input: CycleUpdate) => Promise<Cycle>;
   remove: (id: string) => Promise<void>;
+  loadSampleData: (todayDate: string) => Promise<void>;
+  clearSampleData: () => Promise<void>;
   reset: () => void;
   getLatestCycle: () => Cycle | null;
   getAverageCycleLength: () => number | null;
@@ -63,6 +66,32 @@ export const useCycleStore = create<CycleState>((set, get) => ({
   remove: async (id) => {
     await cyclesApi.deleteCycle(id);
     set({ items: get().items.filter(c => c.id !== id) });
+  },
+
+  loadSampleData: async (todayDate) => {
+    const user = useAuthStore.getState().user;
+    if (!user) throw new Error('请先登录');
+    set({ loading: true });
+    try {
+      await cyclesApi.insertSampleCycles(generateSampleCycleRows(user.id, todayDate));
+      const items = await cyclesApi.listCycles(user.id);
+      set({ items, loaded: true });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  clearSampleData: async () => {
+    const user = useAuthStore.getState().user;
+    if (!user) throw new Error('请先登录');
+    set({ loading: true });
+    try {
+      await cyclesApi.deleteSampleCycles(user.id);
+      const items = await cyclesApi.listCycles(user.id);
+      set({ items, loaded: true });
+    } finally {
+      set({ loading: false });
+    }
   },
 
   reset: () => set({ items: [], loading: false, loaded: false }),

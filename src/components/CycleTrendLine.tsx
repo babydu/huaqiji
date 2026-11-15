@@ -1,9 +1,13 @@
+import Taro from '@tarojs/taro';
 import { View, Text } from '@tarojs/components';
 import { useTheme } from '@/store/theme-store';
 
 /**
  * 周期长度趋势折线图：纯 View/CSS 实现（绝对定位数据点 + atan2 旋转连线），
- * 规避 canvas/SVG 的小程序兼容问题；画布为固定 rpx 尺寸，几何量在渲染期精确计算。
+ * 规避 canvas/SVG 的小程序兼容问题；画布为固定尺寸，几何量在渲染期精确计算。
+ *
+ * 注意：内联几何量必须经 pxTransform 输出（H5 → px，weapp → rpx）；
+ * 直接写 'Nrpx' 字面量在 H5 是非法 CSS 单位，会被整条丢弃导致图表塌陷。
  */
 export interface CycleTrendLineProps {
   /** 周期长度序列（≥3，最多 12 点） */
@@ -22,6 +26,9 @@ const PAD_TOP = 40;
 const PAD_BOTTOM = 10;
 const PLOT_W = CANVAS_W - PAD_X * 2;
 const PLOT_H = CANVAS_H - PAD_TOP - PAD_BOTTOM;
+
+/** 内联几何统一走 pxTransform（rpx 字面量在 H5 端无效） */
+const rpx = (n: number) => Taro.pxTransform(n);
 
 export default function CycleTrendLine({ values, labels, lineColor, highlightColor }: CycleTrendLineProps) {
   const { COLOR } = useTheme();
@@ -54,16 +61,16 @@ export default function CycleTrendLine({ values, labels, lineColor, highlightCol
 
   return (
     <View>
-      <View style={{ position: 'relative', width: `${CANVAS_W}rpx`, height: `${CANVAS_H}rpx`, margin: '0 auto' }}>
+      <View style={{ position: 'relative', width: rpx(CANVAS_W), height: rpx(CANVAS_H), margin: '0 auto' }}>
         {segments.map((s) => (
           <View
             key={`line-${s.key}`}
             style={{
               position: 'absolute',
-              left: `${s.left}rpx`,
-              top: `${s.top}rpx`,
-              width: `${s.len}rpx`,
-              height: '3rpx',
+              left: rpx(s.left),
+              top: rpx(s.top),
+              width: rpx(s.len),
+              height: rpx(3),
               backgroundColor: lineColor,
               transform: `rotate(${s.angle}deg)`,
               transformOrigin: '0 50%',
@@ -78,8 +85,8 @@ export default function CycleTrendLine({ values, labels, lineColor, highlightCol
               <Text
                 style={{
                   position: 'absolute',
-                  left: `${Math.round(p.x)}rpx`,
-                  top: `${Math.round(p.y) - 34}rpx`,
+                  left: rpx(Math.round(p.x)),
+                  top: rpx(Math.round(p.y) - 34),
                   transform: 'translateX(-50%)',
                   fontSize: '11px',
                   fontWeight: '700',
@@ -92,21 +99,21 @@ export default function CycleTrendLine({ values, labels, lineColor, highlightCol
               <View
                 style={{
                   position: 'absolute',
-                  left: `${Math.round(p.x) - 8}rpx`,
-                  top: `${Math.round(p.y) - 8}rpx`,
-                  width: '16rpx',
-                  height: '16rpx',
+                  left: rpx(Math.round(p.x) - 8),
+                  top: rpx(Math.round(p.y) - 8),
+                  width: rpx(16),
+                  height: rpx(16),
                   borderRadius: '50%',
                   backgroundColor: COLOR.background,
                 }}
               >
                 <View
                   style={{
-                    width: '10rpx',
-                    height: '10rpx',
+                    width: rpx(10),
+                    height: rpx(10),
                     borderRadius: '50%',
                     backgroundColor: dotColor,
-                    margin: '3rpx',
+                    margin: rpx(3),
                   }}
                 />
               </View>
@@ -116,7 +123,7 @@ export default function CycleTrendLine({ values, labels, lineColor, highlightCol
       </View>
       <View
         className="flex justify-between"
-        style={{ width: `${CANVAS_W}rpx`, margin: '8rpx auto 0', padding: `0 ${PAD_X - 14}rpx` }}
+        style={{ width: rpx(CANVAS_W), margin: `${rpx(8)} auto 0`, padding: `0 ${rpx(PAD_X - 14)}` }}
       >
         {labels.map((lb, i) => (
           <Text

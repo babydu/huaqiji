@@ -19,6 +19,7 @@ export type Database = {
           created_at: string | null
           end_date: string | null
           id: string
+          is_sample: boolean
           start_date: string
           updated_at: string | null
           user_id: string
@@ -27,6 +28,7 @@ export type Database = {
           created_at?: string | null
           end_date?: string | null
           id?: string
+          is_sample?: boolean
           start_date: string
           updated_at?: string | null
           user_id: string
@@ -35,6 +37,7 @@ export type Database = {
           created_at?: string | null
           end_date?: string | null
           id?: string
+          is_sample?: boolean
           start_date?: string
           updated_at?: string | null
           user_id?: string
@@ -46,6 +49,7 @@ export type Database = {
           created_at: string | null
           flow_level: string | null
           id: string
+          is_sample: boolean
           mood: string | null
           notes: string | null
           pain_level: string | null
@@ -58,6 +62,7 @@ export type Database = {
           created_at?: string | null
           flow_level?: string | null
           id?: string
+          is_sample?: boolean
           mood?: string | null
           notes?: string | null
           pain_level?: string | null
@@ -70,6 +75,7 @@ export type Database = {
           created_at?: string | null
           flow_level?: string | null
           id?: string
+          is_sample?: boolean
           mood?: string | null
           notes?: string | null
           pain_level?: string | null

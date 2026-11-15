@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import * as symptomsApi from '@/api/symptoms';
 import type { DailySymptom, DailySymptomInsert } from '@/api/symptoms';
 import { useAuthStore } from '@/store/auth-store';
+import { generateSampleSymptomRows } from '@/lib/sample-data';
 
 interface SymptomState {
   items: DailySymptom[];
@@ -11,6 +12,8 @@ interface SymptomState {
   fetchRecent: (days?: number) => Promise<void>;
   getByDate: (date: string) => Promise<DailySymptom | null>;
   save: (date: string, input: Partial<DailySymptomInsert>) => Promise<DailySymptom>;
+  loadSampleData: (todayDate: string) => Promise<void>;
+  clearSampleData: () => Promise<void>;
   reset: () => void;
 }
 
@@ -70,6 +73,32 @@ export const useSymptomStore = create<SymptomState>((set, get) => ({
       set({ items: [saved, ...get().items] });
     }
     return saved;
+  },
+
+  loadSampleData: async (todayDate) => {
+    const user = useAuthStore.getState().user;
+    if (!user) throw new Error('请先登录');
+    set({ loading: true });
+    try {
+      await symptomsApi.insertSampleSymptoms(generateSampleSymptomRows(user.id, todayDate));
+      const items = await symptomsApi.listRecentSymptoms(user.id, 90);
+      set({ items, loaded: true });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  clearSampleData: async () => {
+    const user = useAuthStore.getState().user;
+    if (!user) throw new Error('请先登录');
+    set({ loading: true });
+    try {
+      await symptomsApi.deleteSampleSymptoms(user.id);
+      const items = await symptomsApi.listRecentSymptoms(user.id, 90);
+      set({ items, loaded: true });
+    } finally {
+      set({ loading: false });
+    }
   },
 
   reset: () => set({ items: [], loading: false, loaded: false }),
