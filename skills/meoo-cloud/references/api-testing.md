@@ -7,6 +7,16 @@
 
 ## 选择身份
 
+先按应用实际调用确定身份，不按“Storage”或“上传”字样一律选择登录态测试：
+
+- 免登录发帖、匿名上传、公开对象读取：按匿名身份验证，不为测试额外创建登录态。
+- 需要登录或本人对象权限：使用托管登录态，结果仅覆盖该测试用户。
+- 公开桶只说明公开读取方式，不决定上传身份；上传身份仍按应用契约与策略确认。
+
+### 托管登录态测试的前置失败
+
+`cloud test-request` 先准备身份/Session，再请求业务接口。返回 `AUTH_BOOTSTRAP_FAILED` 或 `agentAction=REPORT_UNTESTED_TO_USER` 时，先进入 [托管登录态未建立](#托管登录态未建立) 分支；此时返回的 `httpStatus/upstreamError` 属于前置步骤，不是目标 Storage/REST/云函数的响应。不能据此判断业务接口不可用、服务未开通或套餐不足。
+
 ### 匿名请求
 
 公开接口、匿名 RLS、未登录访问和无需 Session 的第三方接口或 Edge Function 使用独立 `curl`。目标地址和 anon key 只取自平台管理的当前项目环境变量；不要打印变量值，不要使用 `--fail/-f` 或 `--location/-L`，以免丢失错误响应或重定向事实。
@@ -86,11 +96,11 @@ REST/RPC JSON 请求只能使用 `--json`；`--data` 只用于明确接收 `text
 
 HTTP 200、302、401、404、500 都是接口观察结果。是否符合预期取决于场景；例如匿名读取受保护表得到 `200 + []`，可能表示 RLS 生效，也可能不符合业务要求。必须结合用例判断响应体，不能只看命令退出状态。
 
-接口已返回 HTTP 响应时，不得把 3xx/4xx/5xx描述为 CLI 或平台基础设施故障。只有路径非法、托管登录态无法建立、网络未建立、超时或响应无法读取时，命令本身才失败。写请求使用本轮唯一 marker，后续读取和删除必须用同一 marker 定位。
+目标业务接口实际执行并返回 HTTP 响应时，不能仅凭 3xx/4xx/5xx 判定 CLI 或平台基础设施故障；应结合响应体定位。路径非法、托管登录态无法建立、网络未建立、超时或响应无法读取属于测试请求失败。写请求使用本轮唯一 marker，后续读取和删除必须用同一 marker 定位。
 
 ### 托管登录态未建立
 
-当 `cloud test-request` 返回 `agentAction=REPORT_UNTESTED_TO_USER` 时，代表托管身份或 Session 未能建立，目标业务接口没有实际执行，本次没有形成测试结论。必须读取并如实转述返回的 `stage`、`reasonCode`、`httpStatus` 和 `upstreamError`，明确告知用户需要使用真实账号自行测试。
+当 `cloud test-request` 返回 `AUTH_BOOTSTRAP_FAILED` 或 `agentAction=REPORT_UNTESTED_TO_USER` 时，代表托管身份或 Session 未能建立，目标业务接口没有实际执行，本次没有形成测试结论。必须读取返回的 `stage`、`reasonCode`、`httpStatus` 和 `upstreamError`，区分 Auth 前置故障与目标接口响应；向用户说明目标功能尚未验证，需要使用真实账号验证，不把原始内部错误直接转写成业务结论。
 
 - 禁止修改 Auth、profiles、Trigger 或 Provider 来修复平台托管登录态。
 - 禁止降级为匿名 `curl`、SQL 查询、截图或其他方式冒充登录态接口测试。

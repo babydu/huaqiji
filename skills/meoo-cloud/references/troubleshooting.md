@@ -111,13 +111,36 @@ if (access === 'denied') return <Navigate to="/" replace />;
 
 ## 存储问题
 
-### 文件上传 400 错误
+### 上传故障先确认请求阶段
+
+先核对失败请求的方法、路径、实际身份、HTTP 状态和响应体，再按以下分支定位。业务页面继续使用生成 Client 或现有上传 helper；排障不要求旧项目迁移上传模板。
+
+
+发起验证前读取 [接口实测](api-testing.md#选择身份)：匿名上传按匿名身份测试，需要登录才使用托管登录态。若返回 `AUTH_BOOTSTRAP_FAILED` 或 `agentAction=REPORT_UNTESTED_TO_USER`，目标业务接口尚未执行；按 [托管登录态未建立](api-testing.md#托管登录态未建立) 结束该登录态用例，不能把 Auth 的 502 当成 Storage 的响应。
+
+
+| 实际错误 | 首先核对 | 处理边界 |
+| --- | --- | --- |
+| `Bucket not found`（可能是 HTTP 400） | 当前环境 `storage.buckets.id/name` 与上传路径中的桶标识 | 先检查是否误传 name 或另一环境的 ID；不要先重建桶、放宽 RLS 或增加重试 |
+| `No content provided` / `InvalidRequest` | 实际上传体、字节长度、Content-Type | 确认属于请求体问题后，再检查下方 ArrayBuffer 适配 |
+| 401/403 或明确的 RLS 错误 | 实际 Session/anon 身份、桶与对象前缀、对应操作的策略 | `public=true` 不会自动授予上传权限；不能关闭 RLS 代替修复 |
+| 502 / `upstream_error` | 实际失败接口及网关/上游错误体，目标 Storage 请求是否已发出 | 服务状态待确认；写入结果未知时先核验原对象，不自动重传 |
+
+桶标识通过 [Storage 文档](storage.md#bucket-id-获取与使用) 的只读查询核对，上传和访问 URL 使用同一个实际 ID。若标识已匹配，继续检查当前身份是否有权访问该桶，不能仅凭 `Bucket not found` 断言桶不存在。
+
+只有明确的配额错误或平台能力信息才能支持套餐/服务开通建议；单个 502、`upstream_error` 或测试登录态失败不能证明“Storage 未启用”或“需要升级套餐”。
+
+### 开发正常、线上异常
+
+对比实际连接实例、各环境桶 ID、线上构建中的上传参数与发布版本，先确认是否共用实例，不默认存在两套环境。开发源码修正、构建成功只代表开发侧完成；线上修复必须有对应发布版本及线上实际请求证据。只读取已有对象成功不能代替上传成功。
+
+### 上传体错误的格式适配
 
 
 
 
 
-小程序上传必须使用 taro-project 模板自带的 `uploadToSupabase(file, { bucket })`，不要自己组 Blob/File/FormData。
+小程序上传必须使用 taro-project 模板自带的 `uploadToSupabase(file, { bucketId })`，不要自己组 Blob/File/FormData。
 
 
 ## Edge Functions 问题

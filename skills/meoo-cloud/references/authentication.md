@@ -5,7 +5,7 @@
 > **强制：** 业务前端的注册、登录、Session 和用户操作必须使用平台生成的 `supabase.auth`。禁止裸请求 `/auth/v1`，禁止重新 `createClient()` 或自建认证 Client。
 
 
-小程序场景命中登录、注册、当前用户、个人中心或“我的”页时，直接读取 `skills/meoo-cloud/references/basic_auth.md`。
+小程序场景命中登录、注册、当前用户、个人中心或“我的”页时，直接读取 `skills/meoo-cloud/references/basic_auth.md`，遵循其微信／支付宝运行分支；`miniprogram` 不等于微信，不能把微信换码函数或密钥要求套到支付宝。
 
 
 

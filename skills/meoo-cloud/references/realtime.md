@@ -1,5 +1,9 @@
 # 实时功能
 
+
+**支付宝当前不支持 Realtime。** 不生成或执行 `supabase.channel().subscribe()`，不要因 SDK 类型存在就承诺可用，也不要自建 WebSocket 或后台轮询补齐。跨端项目只能在已有支持的微信/H5 分支保留订阅；支付宝使用页面已有的主动查询/手动刷新。业务必须实时同步时，先说明当前能力缺口。
+
+
 > **强制：** 业务前端的实时订阅必须使用平台生成的 `supabase.channel()`。禁止自建 WebSocket/手工连接 Realtime 端点，禁止重新 `createClient()`。
 
 ## 监听数据变化

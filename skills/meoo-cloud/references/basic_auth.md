@@ -21,7 +21,9 @@ Web/H5/Expo 的 `basic_auth` 页面只生成“用户名 + 密码”，字段标
 
 ### 微信登录
 
-小程序场景默认实现「微信一键登录 + 账号密码登录」双入口。
+同一份小程序代码按运行平台展示登录能力。微信分支保留「微信一键登录 + 账号密码登录」双入口；支付宝分支不得展示或调用微信登录，不为支付宝部署 `wx-mp-login`、索取 `WX_APP_ID/WX_APP_SECRET`。H5 保留模板预览行为。
+
+支付宝分支使用模板 `signInWithAlipay` 和项目 `alipay-mp-login` 云函数，按下文「支付宝小程序登录」部署和配置；账号密码入口保留。禁止临时自建云客户端、下发私钥或把模拟／账密登录宣称为支付宝身份登录。
 
 
 ## 实现要点
@@ -156,7 +158,37 @@ CREATE TRIGGER on_auth_user_created
 
 ---
 
+## 支付宝小程序登录
+
+项目凭据方案已确认：商家配置本项目凭据，项目云函数直接向支付宝换码，随后复用 Supabase 会话。普通公钥模式，不使用 Meoo 服务商私钥或平台统一代换码；不新增身份映射表。
+
+模板预置：
+- `functions/alipay-mp-login/index.ts`：使用 Deno 支持的标准 `node:crypto` 和 `fetch`，按支付宝官方 v3 协议签名和验签；支付宝 Node SDK 的 HTTP 依赖不能在当前 Deno 验证环境加载，不得直接替换。按服务端 `ALIPAY_ID_TYPE` 读取指定身份字段，再以渠道／AppID／模式／标识值派生内部账号。
+- `src/supabase/alipay-mp-login.ts`：`alipayMpLogin()`；通过 Taro 4.2 的 `login` 适配取得 `auth_base` 授权码，调用项目登录函数，再用受管客户端 `verifyOtp` 建立会话。
+- `src/api/auth.ts`、`src/store/auth-store.ts` 已有 `signInWithAlipay`，共享原会话订阅、持久化、自动刷新、退出和登录回跳。
+- `src/pages/login/index.tsx` 按运行平台展示支付宝／微信入口，账号密码入口保留。
+
+实施顺序：
+1. 保留同一份源码的微信/H5 分支；存量工程缺少这些文件时先按当前模板补齐 helper、API、store 与登录页面，不只加按钮或能力标记。
+2. 使用 `meoo-cli cloud deploy-function -n alipay-mp-login -j false` 部署项目函数（首次登录没有用户 token）。部署失败必须报告，不能把代码存在视为可登录。
+3. 注册 `pages/login/index`，在用户明确点击登录后调用 `signInWithAlipay`；不得在首屏或 app 初始化自动取码。
+4. 引导用户在「云服务 → 注册登录 → 支付宝登录」配置以下字段；保存后沿用现有 AI 部署流程使函数配置生效。签名材料只保存于项目服务端，不写入客户端、仓库、提示词或对话。
+5. 验证首次／重复登录、不同用户、错误授权码、错误 AppID／密钥、标识模式不匹配、会话恢复／退出及页面回跳。真实平台换码与真机验证分别留证，不能用 mock 或账密登录代替。
+
+| 环境变量 | 配置含义 |
+| --- | --- |
+| `ALIPAY_APP_ID` | 取码小程序自己的 AppID |
+| `ALIPAY_PRIVATE_KEY` | 与平台上应用公钥匹配的应用私钥；无 PEM 头按 PKCS8，PKCS1 必须保留完整 PEM 头尾 |
+| `ALIPAY_PUBLIC_KEY` | 支付宝公钥，用于验签；不是商家的应用公钥 |
+| `ALIPAY_ID_TYPE` | 明确选择 `open_id` 或 `user_id`，必须匹配支付宝开放平台配置 |
+
+云函数只信任换码并验签后的用户标识；不接受前端传入的身份、AppID 或签名材料。不做 `user_id || open_id` 猜测。内部邮箱不对用户展示；用户资料无昵称时可显示“支付宝用户”。不把支付宝标识写入微信 openid/unionid 字段，不强制增加 profiles 字段或表。不自动合并微信／支付宝账号；修改 AppID 或标识模式会改变账号归属，历史迁移另行设计。
+
+外部合同（docs-verified）：[支付宝官方 SDK](https://github.com/alipay/alipay-sdk-nodejs-all)、[换码接口](https://github.com/alipay/alipay-sdk-java-all/blob/master/v3/docs/AlipaySystemOauthApi.md)、[Taro 4.2 取码适配](https://github.com/NervJS/taro/blob/v4.2.0/packages/taro-platform-alipay/src/apis.ts)。真实商家换码与真机状态由实际验收决定，不能仅凭本节或构建通过宣布完成。
+
 ## 微信小程序登录
+
+本节只适用于微信运行分支；不能仅因 `createMode=miniprogram` 就把它用于支付宝。微信登录按钮和取码调用都必须有明确的微信平台判断，支付宝端不展示微信入口或微信密钥配置提示。不得将支付宝身份写入微信 `openid/unionid` 字段，也不得为跨端支持擅自新增身份映射表或改动既有表。
 
 ### 实现流程
 

@@ -1,5 +1,13 @@
 # 数据库设计指南
 
+
+### 支付宝数据库边界
+
+支付宝使用受管官方 SDK 的 GET/POST 请求；数据库 update/delete 由适配器仅对 Meoo PostgREST 地址转换，业务仍调用正常 SDK。不要把该转换用于 Storage 或其他域名。
+
+计数不要使用 `head: true`（HEAD 当前不支持）。需要总数时使用 GET：`supabase.from('实际表名').select('实际已有列', { count: 'exact' }).limit(1)`，保留业务筛选条件并检查 `error`，从 `count` 读取总数；不要用返回的一行长度当总数。该写法多返回至多一行数据，计数仍受当前用户 RLS 限制。微信/H5 保留现有支持的查询方式。
+
+
 > **强制：** 业务前端的数据库读写必须使用平台生成的 `supabase` Client（`supabase.from()` / `supabase.rpc()`）。禁止裸 `fetch` / `axios` / `Taro.request` 请求 `/rest/v1`，禁止重新 `createClient()`。
 
 普通业务 CRUD、稳定分页、写入影响行确认和 PostgREST 错误分类加载 `supabase-data-access`；该技能复用本文件的 schema、迁移和 RLS 规则，不另行创建 Client。
