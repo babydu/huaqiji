@@ -13,6 +13,8 @@ interface CycleStatusCardProps {
   ovulationLabel?: string | null;
   /** 当天是否为「预测的经期日」（尚未真实开始） */
   isPredicted?: boolean;
+  /** 预测可信度提示（如「预测仅供参考」），显示在贴心语下方 */
+  hintText?: string;
 }
 
 export function CycleStatusCard({
@@ -22,6 +24,7 @@ export function CycleStatusCard({
   avgCycleLength,
   ovulationLabel,
   isPredicted = false,
+  hintText,
 }: CycleStatusCardProps) {
   const { GRADIENT_HERO, SHADOW_FLOAT, COLOR } = useTheme();
   const phaseStyle = getPhaseStyle(phase, COLOR.mutedForeground, GRADIENT_HERO);
@@ -228,6 +231,11 @@ export function CycleStatusCard({
         <Text className="text-xs" style={{ color: COLOR.white }}>
           {footerText}
         </Text>
+        {hintText && (
+          <Text className="text-xs mt-1 block" style={{ color: 'rgba(255, 255, 255, 0.72)' }}>
+            {hintText}
+          </Text>
+        )}
       </View>
     </View>
   );

@@ -1,12 +1,12 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View, Text, Image } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useShareAppMessage } from '@tarojs/taro';
 import { Calendar } from '@/components/Calendar';
 import { CycleStatusCard } from '@/components/CycleStatusCard';
 import { useCycleStore } from '@/store/cycle-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useSettingsStore } from '@/store/settings-store';
-import { getDayInfo, daysBetween, hexToRgba } from '@/lib/cycle-utils';
+import { getDayInfo, daysBetween, hexToRgba, getPredictionHint, toDateStr } from '@/lib/cycle-utils';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
 import { useTheme } from '@/store/theme-store';
@@ -39,12 +39,13 @@ export default function IndexPage() {
   const {
     items: cycles,
     loaded,
+    error: cycleError,
     fetch: fetchCycles,
     getAverageCycleLength,
     predictNextPeriod,
     getOvulationDate,
   } = useCycleStore();
-  const { data: settings, fetch: fetchSettings } = useSettingsStore();
+  const { data: settings, error: settingsError, fetch: fetchSettings } = useSettingsStore();
 
   useEffect(() => {
     if (authLoaded && !user) {
@@ -62,14 +63,29 @@ export default function IndexPage() {
     }
   }, [authLoaded, user]);
 
+  // 分享给好友
+  useShareAppMessage(() => ({
+    title: '花期记 · 贴心记录每个周期',
+    path: '/pages/index/index',
+    imageUrl: ILLUSTRATION.heroBloom,
+  }));
+
+  // 当日已手动关闭的经期提醒（存储键值为当天日期，次日自动重新出现）
+  const [reminderClosed, setReminderClosed] = useState(
+    () => Taro.getStorageSync('period_reminder_dismissed') === toDateStr(new Date()),
+  );
+  const dismissReminder = () => {
+    Taro.setStorageSync('period_reminder_dismissed', toDateStr(new Date()));
+    setReminderClosed(true);
+  };
+
   const avgCycleLength = getAverageCycleLength();
   const avgPeriodLength = settings?.default_period_days || 5;
   const prediction = predictNextPeriod();
   const ovulationDate = getOvulationDate();
 
   const currentPhase = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0];
-    const info = getDayInfo(today, { cycles, avgCycleLength, avgPeriodLength });
+    const info = getDayInfo(toDateStr(new Date()), { cycles, avgCycleLength, avgPeriodLength });
     return info;
   }, [cycles, avgCycleLength, avgPeriodLength]);
 
@@ -77,12 +93,31 @@ export default function IndexPage() {
     if (cycles.length === 0) return null;
     const sorted = [...cycles].sort((a, b) => b.start_date.localeCompare(a.start_date));
     const latest = sorted[0];
-    const today = new Date().toISOString().split('T')[0];
+    const today = toDateStr(new Date());
     if (today < latest.start_date) return null;
     return daysBetween(latest.start_date, today) + 1;
   }, [cycles]);
 
   const hasSampleData = cycles.some((c) => c.is_sample);
+
+  const predictionHint = getPredictionHint(cycles, !!prediction);
+
+  // 经期提醒横幅：开关开启 + 预测临近（0-3 天）+ 非经期进行中 + 当日未手动关闭
+  const daysUntil = prediction?.daysUntil ?? null;
+  const showReminderBanner = Boolean(
+    settings?.remind_enabled &&
+      daysUntil !== null &&
+      daysUntil >= 0 &&
+      daysUntil <= 3 &&
+      currentPhase.phase !== 'period' &&
+      !reminderClosed,
+  );
+
+  const loadError = cycleError || settingsError;
+  const handleRetry = () => {
+    fetchCycles();
+    fetchSettings();
+  };
 
   if (!authLoaded || !loaded) {
     return (
@@ -120,7 +155,67 @@ export default function IndexPage() {
           cycleDay={cycleDay}
           avgCycleLength={avgCycleLength}
           ovulationLabel={formatMonthDay(ovulationDate)}
+          hintText={predictionHint.show ? predictionHint.text : undefined}
         />
+
+        {/* 加载失败横幅：可重试，不再静默 */}
+        {loadError && (
+          <View
+            className="card-soft flex items-start gap-2 px-4 py-3"
+            style={{ borderColor: '#F0C9C9' }}
+          >
+            <View
+              className="i-lucide-cloud-off flex-shrink-0 mt-1"
+              style={{ width: '16px', height: '16px', color: '#E05252' }}
+            />
+            <View className="flex-1">
+              <Text className="text-xs font-bold block" style={{ color: COLOR.foreground }}>
+                数据加载失败
+              </Text>
+              <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
+                {loadError}
+              </Text>
+            </View>
+            <View
+              className="px-3 py-1 rounded-full flex-shrink-0 btn-press"
+              style={{ backgroundColor: hexToRgba(COLOR.primary, 0.12) }}
+              onClick={handleRetry}
+            >
+              <Text className="text-xs font-bold" style={{ color: COLOR.primary }}>
+                重试
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* 经期提醒横幅：预测临近时的贴心提示 */}
+        {showReminderBanner && (
+          <View
+            className="card-soft flex items-start gap-2 px-4 py-3"
+            style={{ borderColor: hexToRgba(COLOR.primary, 0.35) }}
+          >
+            <View
+              className="i-lucide-bell flex-shrink-0 mt-1"
+              style={{ width: '16px', height: '16px', color: COLOR.primary }}
+            />
+            <View className="flex-1">
+              <Text className="text-xs font-bold block" style={{ color: COLOR.foreground }}>
+                经期临近提醒
+              </Text>
+              <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
+                {daysUntil === 0
+                  ? '预测经期就在今天，记得准备好卫生用品'
+                  : `距离预测经期开始还有 ${daysUntil} 天，记得提前准备`}
+              </Text>
+            </View>
+            <View className="flex-shrink-0 btn-press" onClick={dismissReminder}>
+              <View
+                className="i-lucide-x"
+                style={{ width: '16px', height: '16px', color: COLOR.mutedForeground }}
+              />
+            </View>
+          </View>
+        )}
 
         {/* 示例数据提示条 */}
         {hasSampleData && (

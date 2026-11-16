@@ -10,7 +10,8 @@ export default defineAppConfig({
     'pages/knowledge-detail/index',
     'pages/settings/index',
     'pages/theme/index',
-    'pages/profile-edit/index'
+    'pages/profile-edit/index',
+    'pages/article-admin/index'
   ],
   window: {
     backgroundTextStyle: 'light',

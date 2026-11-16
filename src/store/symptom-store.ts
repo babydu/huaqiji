@@ -8,6 +8,7 @@ interface SymptomState {
   items: DailySymptom[];
   loading: boolean;
   loaded: boolean;
+  error: string | null;
   fetchRange: (startDate: string, endDate: string) => Promise<void>;
   fetchRecent: (days?: number) => Promise<void>;
   getByDate: (date: string) => Promise<DailySymptom | null>;
@@ -21,18 +22,21 @@ export const useSymptomStore = create<SymptomState>((set, get) => ({
   items: [],
   loading: false,
   loaded: false,
+  error: null,
 
   fetchRange: async (startDate, endDate) => {
     const user = useAuthStore.getState().user;
     if (get().loading) return;
     if (!user) {
-      set({ items: [], loaded: true, loading: false });
+      set({ items: [], loaded: true, loading: false, error: null });
       return;
     }
-    set({ loading: true });
+    set({ loading: true, error: null });
     try {
       const items = await symptomsApi.listSymptoms(user.id, startDate, endDate);
       set({ items, loaded: true });
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : '加载失败，请重试' });
     } finally {
       set({ loading: false });
     }
@@ -42,13 +46,15 @@ export const useSymptomStore = create<SymptomState>((set, get) => ({
     const user = useAuthStore.getState().user;
     if (get().loading) return;
     if (!user) {
-      set({ items: [], loaded: true, loading: false });
+      set({ items: [], loaded: true, loading: false, error: null });
       return;
     }
-    set({ loading: true });
+    set({ loading: true, error: null });
     try {
       const items = await symptomsApi.listRecentSymptoms(user.id, days);
       set({ items, loaded: true });
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : '加载失败，请重试' });
     } finally {
       set({ loading: false });
     }
@@ -101,7 +107,7 @@ export const useSymptomStore = create<SymptomState>((set, get) => ({
     }
   },
 
-  reset: () => set({ items: [], loading: false, loaded: false }),
+  reset: () => set({ items: [], loading: false, loaded: false, error: null }),
 }));
 
 useAuthStore.subscribe((s, prev) => {

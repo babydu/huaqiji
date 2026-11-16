@@ -16,6 +16,7 @@ interface CycleState {
   items: Cycle[];
   loading: boolean;
   loaded: boolean;
+  error: string | null;
   fetch: () => Promise<void>;
   add: (input: CycleInsert) => Promise<Cycle>;
   update: (id: string, input: CycleUpdate) => Promise<Cycle>;
@@ -33,19 +34,23 @@ export const useCycleStore = create<CycleState>((set, get) => ({
   items: [],
   loading: false,
   loaded: false,
+  error: null,
 
   fetch: async () => {
     const user = useAuthStore.getState().user;
     if (get().loading) return;
     if (!user) {
       // 开发模式：无用户时返回空数据
-      set({ items: [], loaded: true, loading: false });
+      set({ items: [], loaded: true, loading: false, error: null });
       return;
     }
-    set({ loading: true });
+    set({ loading: true, error: null });
     try {
       const items = await cyclesApi.listCycles(user.id);
       set({ items, loaded: true });
+    } catch (e) {
+      // 记录错误供页面渲染「加载失败 + 重试」，不再静默吞掉
+      set({ error: e instanceof Error ? e.message : '加载失败，请重试' });
     } finally {
       set({ loading: false });
     }
@@ -94,7 +99,7 @@ export const useCycleStore = create<CycleState>((set, get) => ({
     }
   },
 
-  reset: () => set({ items: [], loading: false, loaded: false }),
+  reset: () => set({ items: [], loading: false, loaded: false, error: null }),
 
   getLatestCycle: () => {
     const items = get().items;

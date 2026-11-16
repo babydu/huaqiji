@@ -1,0 +1,104 @@
+[
+  {
+    "content": "迁移：提醒字段/role/articles表+种子 + types同步",
+    "id": "m1",
+    "priority": "high",
+    "skills": [
+      "taro-project",
+      "meoo-cloud",
+      "supabase-data-access"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "api 层：articles.ts 新建 + settings/profile/cycles/symptoms 修改",
+    "id": "m2",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "store error 态（cycle/symptom/settings）+ cycle-utils 预测提示判定",
+    "id": "m3",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "knowledge 两页云端化 + 阶段推荐条 + 三态",
+    "id": "m4",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "article-admin 管理页 + profile admin 菜单 + app.config 注册",
+    "id": "m5",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "settings 订阅授权 + 首页提醒横幅 + 预测提示 UI（CycleStatusCard）",
+    "id": "m6",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "health-analysis 体温曲线卡 + error 态 + 分享接线三页 + 时间窗口",
+    "id": "m7",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "Edge Functions（period-reminder/article-draft-gen）部署 + cron 定时任务×2",
+    "id": "m8",
+    "priority": "high",
+    "skills": [
+      "taro-project",
+      "meoo-cloud",
+      "meoo-llm-ai",
+      "meoo-ai-runtime"
+    ],
+    "status": "in_progress"
+  },
+  {
+    "content": "死代码删除 + validate 双绿 + dev 重启",
+    "id": "m9",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "验收：截图×4 + SQL 断言 + 演示数据补体温记录",
+    "id": "m10",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "AGENTS.md + 交付总结 + CompleteTask",
+    "id": "m11",
+    "priority": "high",
+    "skills": [],
+    "status": "pending"
+  }
+]

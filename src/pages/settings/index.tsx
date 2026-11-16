@@ -4,6 +4,7 @@ import Taro from '@tarojs/taro';
 import { useSettingsStore } from '@/store/settings-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useTheme } from '@/store/theme-store';
+import { REMINDER_TEMPLATE_ID } from '@/lib/reminder';
 
 const PERIOD_DAYS_OPTIONS = Array.from({ length: 10 }, (_, i) => `${i + 3}`);
 const CYCLE_DAYS_OPTIONS = Array.from({ length: 15 }, (_, i) => `${i + 21}`);
@@ -27,6 +28,43 @@ export default function SettingsPage() {
       setRemind(settings.remind_enabled || false);
     }
   }, [settings]);
+
+  const isWeapp = Taro.getEnv() === Taro.ENV_TYPE.WEAPP;
+
+  /* 打开提醒：微信端先请求订阅消息授权（模板 ID 已配置才走真实订阅），失败仍保留页内提醒 */
+  const handleToggleRemind = () => {
+    if (remind) {
+      setRemind(false);
+      return;
+    }
+    if (!isWeapp) {
+      setRemind(true);
+      return;
+    }
+    if (!REMINDER_TEMPLATE_ID) {
+      Taro.showModal({
+        title: '开启经期提醒',
+        content: '小程序内提醒已就绪。微信服务通知需在发布前配置订阅消息模板 ID，配置后即可在微信里收到提醒。',
+        showCancel: false,
+      });
+      setRemind(true);
+      return;
+    }
+    Taro.requestSubscribeMessage({ tmplIds: [REMINDER_TEMPLATE_ID] })
+      .then((res) => {
+        if (res[REMINDER_TEMPLATE_ID] === 'accept') {
+          setRemind(true);
+          Taro.showToast({ title: '已开启订阅提醒', icon: 'success' });
+        } else {
+          setRemind(true);
+          Taro.showToast({ title: '未授权订阅，仅保留小程序内提醒', icon: 'none' });
+        }
+      })
+      .catch(() => {
+        setRemind(true);
+        Taro.showToast({ title: '订阅授权失败，保留小程序内提醒', icon: 'none' });
+      });
+  };
 
   const handleSave = async () => {
     try {
@@ -152,7 +190,7 @@ export default function SettingsPage() {
                 经期提醒
               </Text>
               <Text className="text-xs mt-1" style={{ color: COLOR.mutedForeground }}>
-                经期临近时显示贴心提示
+                经期临近时小程序内提示，微信端可订阅服务通知
               </Text>
             </View>
             <View
@@ -163,7 +201,7 @@ export default function SettingsPage() {
                 backgroundColor: remind ? COLOR.primary : COLOR.border,
                 transition: 'background-color 0.2s ease',
               }}
-              onClick={() => setRemind(!remind)}
+              onClick={handleToggleRemind}
             >
               <View
                 className="rounded-full"

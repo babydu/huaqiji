@@ -14,6 +14,54 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      articles: {
+        Row: {
+          category: string
+          content: Json
+          created_at: string | null
+          created_by: string | null
+          icon: string | null
+          id: string
+          is_published: boolean
+          publish_at: string | null
+          published_at: string | null
+          sort: number
+          summary: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          category: string
+          content?: Json
+          created_at?: string | null
+          created_by?: string | null
+          icon?: string | null
+          id?: string
+          is_published?: boolean
+          publish_at?: string | null
+          published_at?: string | null
+          sort?: number
+          summary?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string
+          content?: Json
+          created_at?: string | null
+          created_by?: string | null
+          icon?: string | null
+          id?: string
+          is_published?: boolean
+          publish_at?: string | null
+          published_at?: string | null
+          sort?: number
+          summary?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       cycles: {
         Row: {
           created_at: string | null
@@ -93,6 +141,7 @@ export type Database = {
           id: string
           nickname: string | null
           openid: string | null
+          role: string
           unionid: string | null
           username: string | null
         }
@@ -102,6 +151,7 @@ export type Database = {
           id: string
           nickname?: string | null
           openid?: string | null
+          role?: string
           unionid?: string | null
           username?: string | null
         }
@@ -111,6 +161,7 @@ export type Database = {
           id?: string
           nickname?: string | null
           openid?: string | null
+          role?: string
           unionid?: string | null
           username?: string | null
         }
@@ -122,6 +173,7 @@ export type Database = {
           default_cycle_days: number | null
           default_period_days: number | null
           id: string
+          last_reminded_at: string | null
           remind_enabled: boolean | null
           sample_seeded: boolean
           updated_at: string | null
@@ -132,6 +184,7 @@ export type Database = {
           default_cycle_days?: number | null
           default_period_days?: number | null
           id?: string
+          last_reminded_at?: string | null
           remind_enabled?: boolean | null
           sample_seeded?: boolean
           updated_at?: string | null
@@ -142,6 +195,7 @@ export type Database = {
           default_cycle_days?: number | null
           default_period_days?: number | null
           id?: string
+          last_reminded_at?: string | null
           remind_enabled?: boolean | null
           sample_seeded?: boolean
           updated_at?: string | null
@@ -154,7 +208,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_admin_user: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

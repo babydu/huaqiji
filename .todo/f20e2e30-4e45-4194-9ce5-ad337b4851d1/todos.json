@@ -1,56 +1,104 @@
 [
   {
-    "content": "迁移 user_settings 加 sample_seeded 列 + types.ts 同步",
-    "id": "n1",
+    "content": "迁移：提醒字段/role/articles表+种子 + types同步",
+    "id": "m1",
     "priority": "high",
     "skills": [
       "taro-project",
-      "meoo-cloud"
+      "meoo-cloud",
+      "supabase-data-access"
     ],
     "status": "completed"
   },
   {
-    "content": "新建 sample-bootstrap：登录后无数据自动载入示例 + 弹窗告知",
-    "id": "n2",
+    "content": "api 层：articles.ts 新建 + settings/profile/cycles/symptoms 修改",
+    "id": "m2",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "in_progress"
   },
   {
-    "content": "app.tsx 接线 + 首页示例数据提示条 + login 注册提示小字",
-    "id": "n3",
+    "content": "store error 态（cycle/symptom/settings）+ cycle-utils 预测提示判定",
+    "id": "m3",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   },
   {
-    "content": "validate 双绿 + dev 确认",
-    "id": "n4",
+    "content": "knowledge 两页云端化 + 阶段推荐条 + 三态",
+    "id": "m4",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   },
   {
-    "content": "验收：首页提示条截图✓/SQL实证引导链路✓/残留清理✓；新注册UI端到端被网关阻塞（已试3方案）",
-    "id": "n5",
+    "content": "article-admin 管理页 + profile admin 菜单 + app.config 注册",
+    "id": "m5",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "cancelled",
-    "cancelReason": "沙箱内无法直连注册接口实测新账号注册→自动载入的完整UI流程（supabase-js/补认证头fetch/curl三种方式均被平台网关拦400空body）；该写入API与已验收的手动载入共用，判据逻辑已由SQL与代码层面覆盖，真机验证留待用户实测"
+    "status": "pending"
   },
   {
-    "content": "AGENTS.md 更新 + 交付总结 + CompleteTask",
-    "id": "n6",
+    "content": "settings 订阅授权 + 首页提醒横幅 + 预测提示 UI（CycleStatusCard）",
+    "id": "m6",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "health-analysis 体温曲线卡 + error 态 + 分享接线三页 + 时间窗口",
+    "id": "m7",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "Edge Functions（period-reminder/article-draft-gen）部署 + cron 定时任务×2",
+    "id": "m8",
+    "priority": "high",
+    "skills": [
+      "taro-project",
+      "meoo-cloud",
+      "meoo-llm-ai",
+      "meoo-ai-runtime"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "死代码删除 + validate 双绿 + dev 重启",
+    "id": "m9",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "验收：截图×4 + SQL 断言 + 演示数据补体温记录",
+    "id": "m10",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "AGENTS.md + 交付总结 + CompleteTask",
+    "id": "m11",
     "priority": "high",
     "skills": [],
-    "status": "completed"
+    "status": "pending"
   }
 ]

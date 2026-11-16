@@ -82,17 +82,22 @@ export default function ProfilePage() {
   } = useSymptomStore();
   const { fetch: fetchSettings } = useSettingsStore();
 
-  const [profileMeta, setProfileMeta] = useState<{ nickname: string | null; avatarUrl: string | null }>({
+  const [profileMeta, setProfileMeta] = useState<{ nickname: string | null; avatarUrl: string | null; role: string }>({
     nickname: null,
     avatarUrl: null,
+    role: 'user',
   });
 
-  /* profiles 行的昵称/头像（编辑资料页保存返回后经 useDidShow 刷新） */
+  /* profiles 行的昵称/头像/角色（编辑资料页保存返回后经 useDidShow 刷新） */
   const fetchProfile = () => {
     if (!user) return;
     getProfile(user.id)
       .then((profile) => {
-        setProfileMeta({ nickname: profile?.nickname ?? null, avatarUrl: profile?.avatar_url ?? null });
+        setProfileMeta({
+          nickname: profile?.nickname ?? null,
+          avatarUrl: profile?.avatar_url ?? null,
+          role: profile?.role ?? 'user',
+        });
       })
       .catch(() => undefined);
   };
@@ -217,6 +222,20 @@ export default function ProfilePage() {
     bg: string;
     color: string;
   }[] = !user ? [] : hasSampleData ? [sampleClearItem] : [sampleLoadItem];
+
+  /* 管理员菜单：仅 profiles.role = 'admin' 可见文章管理入口 */
+  const adminMenuItem = {
+    key: 'article-admin',
+    label: '文章管理',
+    desc: '发布、编辑与定时科普文章',
+    icon: 'i-lucide-newspaper',
+    bg: '#EFE8FA',
+    color: '#9B85D9',
+    needAuth: true,
+    url: '/pages/article-admin/index',
+  };
+  const isAdmin = profileMeta.role === 'admin';
+  const mergedMenuItems = isAdmin ? [...menuItems, adminMenuItem] : menuItems;
 
   const meta = user?.user_metadata ?? {};
   const nickname = profileMeta.nickname || (meta as any).username || '微信用户';
@@ -354,7 +373,7 @@ export default function ProfilePage() {
               className="flex items-center gap-3 px-4 py-4 btn-press"
               style={{
                 borderBottom:
-                  idx < sampleMenuItems.length - 1 || menuItems.length > 0
+                  idx < sampleMenuItems.length - 1 || mergedMenuItems.length > 0
                     ? `1px solid ${COLOR.border}`
                     : 'none',
               }}
@@ -383,12 +402,12 @@ export default function ProfilePage() {
               />
             </View>
           ))}
-          {menuItems.map((item, idx) => (
+          {mergedMenuItems.map((item, idx) => (
             <View
               key={item.key}
               className="flex items-center gap-3 px-4 py-4 btn-press"
               style={{
-                borderBottom: idx < menuItems.length - 1 ? `1px solid ${COLOR.border}` : 'none',
+                borderBottom: idx < mergedMenuItems.length - 1 ? `1px solid ${COLOR.border}` : 'none',
               }}
               onClick={() => handleMenuTap(item)}
             >

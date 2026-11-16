@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, Image } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useShareAppMessage } from '@tarojs/taro';
 import { useCycleStore } from '@/store/cycle-store';
 import { useSymptomStore } from '@/store/symptom-store';
 import { useAuthStore } from '@/store/auth-store';
@@ -16,11 +16,17 @@ export default function HealthAnalysisPage() {
   const {
     items: cycles,
     loaded: cyclesLoaded,
+    error: cyclesError,
     fetch: fetchCycles,
     getAverageCycleLength,
     loadSampleData: loadSampleCycles,
   } = useCycleStore();
-  const { items: symptoms, fetchRecent, loadSampleData: loadSampleSymptoms } = useSymptomStore();
+  const {
+    items: symptoms,
+    error: symptomsError,
+    fetchRecent,
+    loadSampleData: loadSampleSymptoms,
+  } = useSymptomStore();
 
   useEffect(() => {
     if (authLoaded && !user) {
@@ -37,6 +43,19 @@ export default function HealthAnalysisPage() {
       fetchRecent(90);
     }
   }, [authLoaded, user]);
+
+  // 分享给好友
+  useShareAppMessage(() => ({
+    title: '花期记 · 我的周期健康分析',
+    path: '/pages/health-analysis/index',
+    imageUrl: ILLUSTRATION.heroBloom,
+  }));
+
+  // 加载失败可重试，不再静默
+  const handleRetry = () => {
+    fetchCycles();
+    fetchRecent(90);
+  };
 
   const avgCycleLength = getAverageCycleLength();
 
@@ -173,6 +192,43 @@ export default function HealthAnalysisPage() {
     };
   }, [symptoms]);
 
+  /* 基础体温序列：有体温的记录按日期升序，取最近 12 次（与周期趋势共用纯 View/CSS 折线） */
+  const tempSeries = useMemo(() => {
+    const points = symptoms
+      .filter((s) => typeof s.temperature === 'number' && s.temperature > 30)
+      .sort((a, b) => a.record_date.localeCompare(b.record_date))
+      .map((s) => {
+        const d = new Date(s.record_date);
+        return { value: s.temperature as number, label: `${d.getMonth() + 1}/${d.getDate()}` };
+      });
+    return points.slice(-12);
+  }, [symptoms]);
+
+  /* 体温与排卵期解读：≥2 次记录才生成；有黄体期升温（较前半段升高 ≥0.3℃）时给出明确解读 */
+  const tempInsight = useMemo(() => {
+    const values = tempSeries.map((p) => p.value);
+    if (values.length < 2) return null;
+    const n = values.length;
+    const firstHalf = values.slice(0, Math.ceil(n / 2));
+    const secondHalf = values.slice(Math.floor(n / 2));
+    const avg = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / arr.length;
+    const rise = avg(secondHalf) - avg(firstHalf);
+    const minV = Math.min(...values);
+    const maxV = Math.max(...values);
+    if (rise >= 0.3) {
+      return {
+        icon: 'i-lucide-thermometer-sun',
+        color: '#E8A45C',
+        text: `记录显示后半段体温较前半段升高约 ${rise.toFixed(1)}℃（${minV.toFixed(1)}–${maxV.toFixed(1)}℃），符合排卵后黄体期的典型升温，可据此回顾排卵日`,
+      };
+    }
+    return {
+      icon: 'i-lucide-thermometer',
+      color: '#E8A45C',
+      text: `近 ${n} 次体温在 ${minV.toFixed(1)}–${maxV.toFixed(1)}℃ 之间，尚未观察到明显升温；建议每天清晨醒来、起床前固定时间测量，更容易捕捉排卵前后 0.3-0.5℃ 的变化`,
+    };
+  }, [tempSeries]);
+
   /* 身体信号频次：从现有记录字段派生（痛经 / 经量偏多 / 情绪波动），按频次降序 */
   const signalList = useMemo(() => {
     const counts = {
@@ -284,6 +340,31 @@ export default function HealthAnalysisPage() {
       </View>
 
       <View className="px-4 space-y-4">
+        {/* 加载失败横幅：可重试，不再静默 */}
+        {(cyclesError || symptomsError) && (
+          <View className="card-soft p-5 flex flex-col items-center">
+            <View
+              className="i-lucide-cloud-off mb-2"
+              style={{ width: '32px', height: '32px', color: COLOR.mutedForeground }}
+            />
+            <Text className="text-sm mb-1" style={{ color: COLOR.foreground }}>
+              数据加载失败
+            </Text>
+            <Text className="text-xs mb-4 text-center" style={{ color: COLOR.mutedForeground }}>
+              {cyclesError || symptomsError}
+            </Text>
+            <View
+              className="px-6 py-2 rounded-full btn-press"
+              style={{ background: GRADIENT_BUTTON }}
+              onClick={handleRetry}
+            >
+              <Text className="text-sm" style={{ color: COLOR.white }}>
+                重试
+              </Text>
+            </View>
+          </View>
+        )}
+
         {!hasAnyData ? (
           /* 页面级空态：无任何周期与症状记录时引导去记录 */
           <View className="card-soft flex flex-col items-center py-8 px-5">
@@ -527,6 +608,48 @@ export default function HealthAnalysisPage() {
                     })}
                   </View>
                 )}
+              </View>
+            )}
+
+            {/* 基础体温曲线：≥2 次记录出折线与解读，1 次给引导 */}
+            {tempSeries.length >= 2 && (
+              <View className="card-soft p-5">
+                <Text className="text-base font-bold block" style={{ color: COLOR.foreground }}>
+                  基础体温曲线
+                </Text>
+                <Text className="text-xs block mt-1 mb-4" style={{ color: COLOR.mutedForeground }}>
+                  最近 {tempSeries.length} 次清晨体温走势
+                </Text>
+                <CycleTrendLine
+                  values={tempSeries.map((p) => p.value)}
+                  labels={tempSeries.map((p) => p.label)}
+                  lineColor="#E8A45C"
+                />
+                {tempInsight && (
+                  <View
+                    className="flex items-start gap-2 rounded-xl p-3 mt-4"
+                    style={{ backgroundColor: hexToRgba(tempInsight.color, 0.08) }}
+                  >
+                    <View
+                      className={tempInsight.icon}
+                      style={{ width: '15px', height: '15px', color: tempInsight.color, marginTop: '2px', flexShrink: 0 }}
+                    />
+                    <Text className="text-xs flex-1" style={{ color: COLOR.foreground }}>
+                      {tempInsight.text}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            )}
+            {tempSeries.length === 1 && (
+              <View className="card-soft p-5 flex flex-col items-center">
+                <View
+                  className="i-lucide-thermometer mb-2"
+                  style={{ width: '28px', height: '28px', color: COLOR.mutedForeground }}
+                />
+                <Text className="text-sm text-center" style={{ color: COLOR.mutedForeground }}>
+                  再记录一次体温，即可看到体温变化曲线与排卵期解读
+                </Text>
               </View>
             )}
 

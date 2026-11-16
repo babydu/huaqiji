@@ -1,15 +1,19 @@
 import { supabase } from '@/supabase/client';
 import type { Database } from '@/supabase/types';
+import { addDays, toDateStr } from '@/lib/cycle-utils';
 
 export type Cycle = Database['public']['Tables']['cycles']['Row'];
 export type CycleInsert = Database['public']['Tables']['cycles']['Insert'];
 export type CycleUpdate = Database['public']['Tables']['cycles']['Update'];
 
 export async function listCycles(userId: string): Promise<Cycle[]> {
+  // 24 个月窗口：均值计算与日历回看足够，避免长期用户全量拉取
+  const windowStart = addDays(toDateStr(new Date()), -730);
   const { data, error } = await supabase
     .from('cycles')
     .select('*')
     .eq('user_id', userId)
+    .gte('start_date', windowStart)
     .order('start_date', { ascending: false });
   if (error) throw new Error(`查询经期记录失败: ${error.message}`);
   return data ?? [];

@@ -1,5 +1,6 @@
 import { supabase } from '@/supabase/client';
 import type { Database } from '@/supabase/types';
+import { addDays, toDateStr } from '@/lib/cycle-utils';
 
 export type DailySymptom = Database['public']['Tables']['daily_symptoms']['Row'];
 export type DailySymptomInsert = Database['public']['Tables']['daily_symptoms']['Insert'];
@@ -52,8 +53,9 @@ export async function upsertSymptom(userId: string, date: string, input: Partial
 }
 
 export async function listRecentSymptoms(userId: string, days: number = 7): Promise<DailySymptom[]> {
-  const endDate = new Date().toISOString().split('T')[0];
-  const startDate = new Date(Date.now() - days * 86400000).toISOString().split('T')[0];
+  // 本地时区算术（toISOString 是 UTC，凌晨会偏差一天）
+  const endDate = toDateStr(new Date());
+  const startDate = addDays(endDate, -days);
   return listSymptoms(userId, startDate, endDate);
 }
 

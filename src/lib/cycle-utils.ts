@@ -128,6 +128,34 @@ export function getPhaseLabel(phase: CyclePhase): string {
 }
 
 /**
+ * 预测可信度提示：仅 1 条记录时引导继续记录；近两次周期长度差 >7 天时
+ * 提示「预测仅供参考」。其余场景不显示。
+ */
+export interface PredictionHint {
+  show: boolean;
+  text: string;
+}
+
+export function getPredictionHint(
+  cycles: { start_date: string }[],
+  hasPrediction: boolean,
+): PredictionHint {
+  const sorted = [...cycles].sort((a, b) => a.start_date.localeCompare(b.start_date));
+  if (hasPrediction && sorted.length >= 3) {
+    const last = daysBetween(sorted[sorted.length - 2].start_date, sorted[sorted.length - 1].start_date);
+    const prev = daysBetween(sorted[sorted.length - 3].start_date, sorted[sorted.length - 2].start_date);
+    const inWindow = (n: number) => n >= MIN_CYCLE_LENGTH && n <= MAX_CYCLE_LENGTH;
+    if (inWindow(last) && inWindow(prev) && Math.abs(last - prev) > 7) {
+      return { show: true, text: '近期周期波动较大，预测仅供参考' };
+    }
+  }
+  if (!hasPrediction && sorted.length === 1) {
+    return { show: true, text: '再记录一次经期，解锁周期预测' };
+  }
+  return { show: false, text: '' };
+}
+
+/**
  * 阶段视觉映射：每个周期阶段绑定一个语义色与渐变（色值跨主题恒定，
  * 形成稳定的「阶段色彩语言」），unknown/黄体回退主题 hero 渐变。
  */

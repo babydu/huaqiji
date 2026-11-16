@@ -25,3 +25,8 @@ export async function updateProfile(userId: string, input: ProfileUpdate): Promi
   if (!data) throw new Error('更新用户资料失败：未找到记录');
   return data;
 }
+
+/** 是否系统管理员（profiles.role = 'admin'，由服务端 RLS 与管理入口共同消费） */
+export function isAdminProfile(profile: Profile | null): boolean {
+  return profile?.role === 'admin';
+}
