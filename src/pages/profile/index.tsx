@@ -153,7 +153,7 @@ export default function ProfilePage() {
     color: '#D9925E',
   };
 
-  /* 示例数据三态：无数据→载入入口；有示例→清除入口；只有真实数据→不显示 */
+  /* 示例数据入口：无示例→载入入口；有示例→清除入口（用户真实记录始终保留） */
   const hasSampleData = cycles.some((c) => c.is_sample) || symptoms.some((s) => s.is_sample);
   const hasRealData = cycles.some((c) => !c.is_sample) || symptoms.some((s) => !s.is_sample);
 
@@ -216,7 +216,7 @@ export default function ProfilePage() {
     icon: string;
     bg: string;
     color: string;
-  }[] = !user ? [] : hasSampleData ? [sampleClearItem] : hasRealData ? [] : [sampleLoadItem];
+  }[] = !user ? [] : hasSampleData ? [sampleClearItem] : [sampleLoadItem];
 
   const meta = user?.user_metadata ?? {};
   const nickname = profileMeta.nickname || (meta as any).username || '微信用户';

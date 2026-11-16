@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View, Text, Image } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useCycleStore } from '@/store/cycle-store';
@@ -6,7 +6,7 @@ import { useSymptomStore } from '@/store/symptom-store';
 import { useAuthStore } from '@/store/auth-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
-import { daysBetween, hexToRgba } from '@/lib/cycle-utils';
+import { daysBetween, hexToRgba, toDateStr } from '@/lib/cycle-utils';
 import CycleTrendLine from '@/components/CycleTrendLine';
 import { useTheme } from '@/store/theme-store';
 
@@ -18,8 +18,9 @@ export default function HealthAnalysisPage() {
     loaded: cyclesLoaded,
     fetch: fetchCycles,
     getAverageCycleLength,
+    loadSampleData: loadSampleCycles,
   } = useCycleStore();
-  const { items: symptoms, fetchRecent } = useSymptomStore();
+  const { items: symptoms, fetchRecent, loadSampleData: loadSampleSymptoms } = useSymptomStore();
 
   useEffect(() => {
     if (authLoaded && !user) {
@@ -38,6 +39,28 @@ export default function HealthAnalysisPage() {
   }, [authLoaded, user]);
 
   const avgCycleLength = getAverageCycleLength();
+
+  /* 一键载入示例数据：未登录（IS_DEV 免登录分支）时先自动补登录 */
+  const [sampling, setSampling] = useState(false);
+  const handleLoadSample = async () => {
+    if (sampling) return;
+    setSampling(true);
+    Taro.showLoading({ title: '载入中...', mask: true });
+    try {
+      if (!useAuthStore.getState().user) {
+        await useAuthStore.getState().devLogin();
+      }
+      const today = toDateStr(new Date());
+      await Promise.all([loadSampleCycles(today), loadSampleSymptoms(today)]);
+      Taro.hideLoading();
+      Taro.showToast({ title: '示例数据已就绪', icon: 'success' });
+    } catch (e) {
+      Taro.hideLoading();
+      Taro.showModal({ title: '载入失败', content: (e as Error).message, showCancel: false });
+    } finally {
+      setSampling(false);
+    }
+  };
 
   const avgPeriodLength = useMemo(() => {
     const withEnd = cycles.filter((c) => c.end_date);
@@ -192,6 +215,50 @@ export default function HealthAnalysisPage() {
     moodSwing: { label: '情绪波动', color: COLOR.moodAnxious, icon: 'i-lucide-cloud-lightning' },
   };
 
+  /* 健康洞察：从现有统计派生个性化解读文案（最多 3 条，按信息量优先） */
+  const insights = useMemo(() => {
+    const list: { icon: string; color: string; text: string }[] = [];
+    if (regularity) {
+      list.push({
+        icon: regularity.label === '规律' ? 'i-lucide-heart-pulse' : 'i-lucide-activity',
+        color: regularity.color,
+        text: `你的周期${regularity.label}（波动约 ±${regularity.stdDev.toFixed(1)} 天），${regularity.desc}`,
+      });
+    }
+    if (symptomStats.painDays > 0 && symptomStats.painRate >= 50) {
+      list.push({
+        icon: 'i-lucide-zap',
+        color: COLOR.painModerate,
+        text: `近 3 个月有 ${symptomStats.painDays} 天记录了痛经（${symptomStats.painRate}%），经期前后注意保暖休息；若疼痛加重建议咨询医生`,
+      });
+    }
+    if (symptomStats.moodList.length > 1) {
+      const top = symptomStats.moodList[0];
+      const label = moodMeta[top.key]?.label ?? top.key;
+      list.push({
+        icon: moodMeta[top.key]?.icon ?? 'i-lucide-smile',
+        color: moodMeta[top.key]?.color ?? COLOR.primary,
+        text: `情绪以「${label}」为主（${top.count} 天），经期情绪波动是正常生理现象，规律作息有助平稳`,
+      });
+    }
+    if (symptomStats.flowCounts.heavy >= 3) {
+      list.push({
+        icon: 'i-lucide-droplets',
+        color: COLOR.period,
+        text: `有 ${symptomStats.flowCounts.heavy} 天记录了偏大经量，注意补铁与休息；若持续偏多建议体检`,
+      });
+    }
+    if (list.length === 0 && cycles.length >= 2) {
+      list.push({
+        icon: 'i-lucide-sparkles',
+        color: COLOR.primary,
+        text: '记录仍在积累中，多记录几天身体信号，就能看到更完整的洞察分析',
+      });
+    }
+    return list.slice(0, 3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cycles, symptomStats, regularity]);
+
   if (!authLoaded || !cyclesLoaded) {
     return (
       <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
@@ -244,6 +311,19 @@ export default function HealthAnalysisPage() {
                 去记录
               </Text>
             </View>
+            <View
+              className="w-full py-3 rounded-2xl flex items-center justify-center gap-1 mt-3 btn-press"
+              style={{ backgroundColor: hexToRgba(COLOR.primary, 0.1) }}
+              onClick={handleLoadSample}
+            >
+              <View
+                className="i-lucide-sparkles"
+                style={{ width: '14px', height: '14px', color: COLOR.primary }}
+              />
+              <Text className="text-sm font-bold" style={{ color: COLOR.primary }}>
+                先载入示例数据看看效果
+              </Text>
+            </View>
           </View>
         ) : (
           <>
@@ -284,6 +364,41 @@ export default function HealthAnalysisPage() {
                 </View>
               </View>
             </View>
+
+            {/* 健康洞察 */}
+            {insights.length > 0 && (
+              <View className="card-soft p-5">
+                <View className="flex items-center gap-2 mb-3">
+                  <View
+                    className="i-lucide-lightbulb"
+                    style={{ width: '16px', height: '16px', color: COLOR.primary }}
+                  />
+                  <Text className="text-base font-bold" style={{ color: COLOR.foreground }}>
+                    健康洞察
+                  </Text>
+                  <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+                    根据你的记录自动生成
+                  </Text>
+                </View>
+                <View className="space-y-3">
+                  {insights.map((item, idx) => (
+                    <View
+                      key={idx}
+                      className="flex items-start gap-2 rounded-xl p-3"
+                      style={{ backgroundColor: hexToRgba(item.color, 0.08) }}
+                    >
+                      <View
+                        className={item.icon}
+                        style={{ width: '15px', height: '15px', color: item.color, marginTop: '2px', flexShrink: 0 }}
+                      />
+                      <Text className="text-xs flex-1" style={{ color: COLOR.foreground }}>
+                        {item.text}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
 
             {/* 规律性 */}
             {regularity ? (

@@ -1,11 +1,11 @@
 import { PropsWithChildren, useEffect } from 'react';
 import '@/app.css';
-import { maybeDevUrlLogin } from '@/lib/dev-url-login';
+import { maybeDevAutoLogin } from '@/lib/dev-url-login';
 import { Preset } from './presets';
 
 const App = ({ children }: PropsWithChildren) => {
   useEffect(() => {
-    maybeDevUrlLogin();
+    maybeDevAutoLogin();
   }, []);
   return <Preset>{children}</Preset>;
 };

@@ -1,0 +1,75 @@
+[
+  {
+    "id": "s1",
+    "status": "completed",
+    "content": "数据库迁移加 is_sample 列 + supabase/types.ts 同步",
+    "priority": "high",
+    "skills": [
+      "taro-project",
+      "meoo-cloud"
+    ]
+  },
+  {
+    "id": "s2",
+    "status": "completed",
+    "content": "新建 src/lib/sample-data.ts 示例数据生成器",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ]
+  },
+  {
+    "id": "s3",
+    "status": "completed",
+    "content": "api 层：insertSample/deleteSample×4 + upsertSymptom 补 is_sample:false",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ]
+  },
+  {
+    "id": "s4",
+    "status": "completed",
+    "content": "store 层：cycle/symptom store 新增 loadSampleData/clearSampleData",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ]
+  },
+  {
+    "id": "s5",
+    "status": "completed",
+    "content": "profile 页：菜单项三态 + handleSampleAction + fetchRecent",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ]
+  },
+  {
+    "id": "s6",
+    "status": "completed",
+    "content": "validate 双绿 + dev 确认",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ]
+  },
+  {
+    "id": "s7",
+    "status": "completed",
+    "content": "验收：截图数据态/清除回落 + 真实数据保护断言 + 折线图 rpx 修复",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ]
+  },
+  {
+    "id": "s8",
+    "status": "completed",
+    "content": "清理测试数据回读 0 + AGENTS.md + 交付总结 + CompleteTask",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ]
+  }
+]
