@@ -137,6 +137,14 @@ export default function LoginPage() {
         </Text>
       </View>
 
+      {mode === 'signup' && (
+        <View className="mt-3 px-2">
+          <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>
+            注册后自动载入示例数据，帮助你快速上手；正式记录后可随时清除
+          </Text>
+        </View>
+      )}
+
       <View className="mt-4 py-1" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
         <Text className="text-sm" style={{ color: COLOR.primary }}>
           {mode === 'signin' ? '还没有账号？立即注册' : '已有账号？立即登录'}

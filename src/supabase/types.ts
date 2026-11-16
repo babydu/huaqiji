@@ -123,6 +123,7 @@ export type Database = {
           default_period_days: number | null
           id: string
           remind_enabled: boolean | null
+          sample_seeded: boolean
           updated_at: string | null
           user_id: string
         }
@@ -132,6 +133,7 @@ export type Database = {
           default_period_days?: number | null
           id?: string
           remind_enabled?: boolean | null
+          sample_seeded?: boolean
           updated_at?: string | null
           user_id: string
         }
@@ -141,6 +143,7 @@ export type Database = {
           default_period_days?: number | null
           id?: string
           remind_enabled?: boolean | null
+          sample_seeded?: boolean
           updated_at?: string | null
           user_id?: string
         }

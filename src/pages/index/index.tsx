@@ -82,6 +82,8 @@ export default function IndexPage() {
     return daysBetween(latest.start_date, today) + 1;
   }, [cycles]);
 
+  const hasSampleData = cycles.some((c) => c.is_sample);
+
   if (!authLoaded || !loaded) {
     return (
       <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
@@ -119,6 +121,24 @@ export default function IndexPage() {
           avgCycleLength={avgCycleLength}
           ovulationLabel={formatMonthDay(ovulationDate)}
         />
+
+        {/* 示例数据提示条 */}
+        {hasSampleData && (
+          <View className="card-soft flex items-start gap-2 px-4 py-3">
+            <View
+              className="i-lucide-sparkles flex-shrink-0 mt-1"
+              style={{ width: '16px', height: '16px', color: COLOR.primary }}
+            />
+            <View className="flex-1">
+              <Text className="text-xs font-bold block" style={{ color: COLOR.foreground }}>
+                当前展示示例数据
+              </Text>
+              <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
+                帮你快速了解记录、预测与健康分析；正式记录后以真实数据为准，可随时在「我的」页清除
+              </Text>
+            </View>
+          </View>
+        )}
 
         {/* 日历 */}
         <Calendar
