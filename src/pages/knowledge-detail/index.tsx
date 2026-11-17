@@ -43,16 +43,16 @@ export default function KnowledgeDetailPage() {
     return (
       <View className={`min-h-screen bg-background theme-${themeKey}`}>
         <View className="px-4 pt-4">
-          <View className="rounded-3xl px-5 py-6 animate-pulse" style={{ backgroundColor: COLOR.muted }} />
+          <View className="rounded-3xl px-5 py-6 animate-pulse" style={{ backgroundColor: COLOR.cream }} />
         </View>
         <View className="px-4 mt-4 space-y-3">
           <View className="card-soft p-5 animate-pulse">
-            <View className="w-2/3 h-4 rounded mb-3" style={{ backgroundColor: COLOR.muted }} />
-            <View className="w-full h-3 rounded" style={{ backgroundColor: COLOR.muted }} />
+            <View className="w-2/3 h-4 rounded mb-3" style={{ backgroundColor: COLOR.cream }} />
+            <View className="w-full h-3 rounded" style={{ backgroundColor: COLOR.cream }} />
           </View>
           <View className="card-soft p-5 animate-pulse">
-            <View className="w-1/2 h-4 rounded mb-3" style={{ backgroundColor: COLOR.muted }} />
-            <View className="w-full h-3 rounded" style={{ backgroundColor: COLOR.muted }} />
+            <View className="w-1/2 h-4 rounded mb-3" style={{ backgroundColor: COLOR.cream }} />
+            <View className="w-full h-3 rounded" style={{ backgroundColor: COLOR.cream }} />
           </View>
         </View>
       </View>

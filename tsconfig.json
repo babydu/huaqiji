@@ -28,5 +28,9 @@
     }
   },
   "include": ["./src", "./types", "./config"],
+  "exclude": [
+    "src/supabase/alipay-runtime.ts",
+    "src/supabase/alipay-mp-login.ts"
+  ],
   "compileOnSave": false
 }

@@ -154,11 +154,11 @@ export default function KnowledgePage() {
               <View key={n} className="card-soft p-4 flex gap-3 animate-pulse">
                 <View
                   className="w-11 h-11 rounded-xl flex-shrink-0"
-                  style={{ backgroundColor: COLOR.muted }}
+                  style={{ backgroundColor: COLOR.cream }}
                 />
                 <View className="flex-1">
-                  <View className="w-2/3 h-4 rounded mb-2" style={{ backgroundColor: COLOR.muted }} />
-                  <View className="w-full h-3 rounded" style={{ backgroundColor: COLOR.muted }} />
+                  <View className="w-2/3 h-4 rounded mb-2" style={{ backgroundColor: COLOR.cream }} />
+                  <View className="w-full h-3 rounded" style={{ backgroundColor: COLOR.cream }} />
                 </View>
               </View>
             ))}

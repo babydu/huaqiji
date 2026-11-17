@@ -16,12 +16,15 @@ export interface ArticleSection {
 export function parseArticleSections(article: Article): ArticleSection[] {
   const raw = article.content;
   if (!Array.isArray(raw)) return [];
-  return raw.filter(
-    (item): item is ArticleSection =>
-      Boolean(item) &&
-      typeof (item as Partial<ArticleSection>).heading === 'string' &&
-      typeof (item as Partial<ArticleSection>).content === 'string',
-  );
+  const sections: ArticleSection[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    if (typeof record.heading === 'string' && typeof record.content === 'string') {
+      sections.push({ heading: record.heading, content: record.content });
+    }
+  }
+  return sections;
 }
 
 /** 已发布文章列表（公开知识页，按 sort 升序） */

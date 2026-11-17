@@ -375,7 +375,7 @@ export default function ArticleAdminPage() {
                       key={icon}
                       className="w-9 h-9 rounded-xl flex items-center justify-center btn-press"
                       style={{
-                        backgroundColor: active ? COLOR.primarySoft : COLOR.muted,
+                        backgroundColor: active ? COLOR.primarySoft : COLOR.cream,
                         border: active ? `2px solid ${COLOR.primary}` : '2px solid transparent',
                       }}
                       onClick={() => setForm((f) => ({ ...f, icon }))}
@@ -397,6 +397,7 @@ export default function ArticleAdminPage() {
               <View className="flex gap-2">
                 <Picker
                   mode="date"
+                  value={form.publishDate}
                   onChange={(e) => setForm((f) => ({ ...f, publishDate: e.detail.value }))}
                 >
                   <View className="bg-secondary rounded-xl px-3 py-2 flex-1 flex items-center justify-between">
@@ -411,6 +412,7 @@ export default function ArticleAdminPage() {
                 </Picker>
                 <Picker
                   mode="time"
+                  value={form.publishTime}
                   onChange={(e) => setForm((f) => ({ ...f, publishTime: e.detail.value }))}
                 >
                   <View className="bg-secondary rounded-xl px-3 py-2 flex-1 flex items-center justify-between">
@@ -472,7 +474,6 @@ export default function ArticleAdminPage() {
                       style={{ minHeight: '96px' }}
                       maxlength={2000}
                       placeholder="小节正文"
-                      placeholderTextColor={COLOR.mutedForeground}
                       value={section.content}
                       onInput={(e) => setSection(idx, { content: e.detail.value })}
                     />
@@ -487,7 +488,7 @@ export default function ArticleAdminPage() {
             <View
               className={`flex-1 py-3 rounded-2xl text-center ${saving ? 'opacity-60' : 'btn-press'}`}
               style={{
-                backgroundColor: COLOR.card,
+                backgroundColor: COLOR.cream,
                 border: `1px solid ${COLOR.border}`,
               }}
               onClick={() => void handleSave(false)}
@@ -542,8 +543,8 @@ export default function ArticleAdminPage() {
           <View className="space-y-3">
             {[1, 2, 3].map((n) => (
               <View key={n} className="card-soft p-4 animate-pulse">
-                <View className="w-1/2 h-4 rounded mb-2" style={{ backgroundColor: COLOR.muted }} />
-                <View className="w-1/4 h-3 rounded" style={{ backgroundColor: COLOR.muted }} />
+                <View className="w-1/2 h-4 rounded mb-2" style={{ backgroundColor: COLOR.cream }} />
+                <View className="w-1/4 h-3 rounded" style={{ backgroundColor: COLOR.cream }} />
               </View>
             ))}
           </View>
@@ -632,7 +633,7 @@ export default function ArticleAdminPage() {
                   <View className="flex gap-2 mt-3">
                     <View
                       className="flex-1 py-2 rounded-xl text-center btn-press"
-                      style={{ backgroundColor: COLOR.muted }}
+                      style={{ backgroundColor: COLOR.cream }}
                       onClick={() => openEdit(a)}
                     >
                       <Text className="text-xs" style={{ color: COLOR.foreground }}>

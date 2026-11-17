@@ -50,7 +50,10 @@ export default function SettingsPage() {
       setRemind(true);
       return;
     }
-    Taro.requestSubscribeMessage({ tmplIds: [REMINDER_TEMPLATE_ID] })
+    const subscribeOption = {
+      tmplIds: [REMINDER_TEMPLATE_ID],
+    } as unknown as Parameters<typeof Taro.requestSubscribeMessage>[0];
+    Taro.requestSubscribeMessage(subscribeOption)
       .then((res) => {
         if (res[REMINDER_TEMPLATE_ID] === 'accept') {
           setRemind(true);

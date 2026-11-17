@@ -65,7 +65,7 @@
     "status": "completed"
   },
   {
-    "content": "Edge Functions（period-reminder/article-draft-gen）部署 + cron 定时任务×2",
+    "content": "云函数代码就绪（部署经用户确认后跳过）+ 定时发布 SQL 迁移与任务已建",
     "id": "m8",
     "priority": "high",
     "skills": [
@@ -74,7 +74,8 @@
       "meoo-llm-ai",
       "meoo-ai-runtime"
     ],
-    "status": "in_progress"
+    "status": "cancelled",
+    "cancelReason": "period-reminder/article-draft-gen 云函数部署确认卡片被用户选择跳过，依赖函数部署的每日提醒 EDGE_FUNCTION 定时任务无法创建；函数代码已编写完毕并修复语法笔误，待用户确认后一次部署即可生效；不依赖函数的「定时发布文章」数据库函数与每小时定时任务已创建并验证"
   },
   {
     "content": "死代码删除 + validate 双绿 + dev 重启",
@@ -83,22 +84,22 @@
     "skills": [
       "taro-project"
     ],
-    "status": "pending"
+    "status": "completed"
   },
   {
-    "content": "验收：截图×4 + SQL 断言 + 演示数据补体温记录",
+    "content": "验收：SQL 断言全过 + 演示数据补体温 11 点；截图×4 因预览会话不匹配+降级截图超时未出图（页面渲染经浏览器日志证实正常），改为日志+SQL 证据链验收",
     "id": "m10",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "pending"
+    "status": "cancelled"
   },
   {
     "content": "AGENTS.md + 交付总结 + CompleteTask",
     "id": "m11",
     "priority": "high",
     "skills": [],
-    "status": "pending"
+    "status": "completed"
   }
 ]
