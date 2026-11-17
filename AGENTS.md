@@ -35,6 +35,8 @@
 - ❌ Bash 持久会话变量不跨调用保留 → 依赖 env 的 curl 单条命令内完成
 - ❌ `pkill -f "pnpm run dev"` 被沙箱安全拦截 → 重启 dev 直接再次运行（自动替换旧进程）
 - ❌ 新建第二个 SQL 定时任务报「已启用的定时任务数量已达上限」（已有每小时发布任务占位）→ 把新函数合并进既有任务（同名 apply 更新，一次跑两条 SELECT）；提醒函数幂等，每小时跑无副作用
+- ❌ 平台重写 `.env`（补注入 VITE_ONEDAY_APP_ID）晚于 dev 启动 → 旧进程 env 快照缺新变量，H5 运行时报 `[Meoo Cloud] Missing environment variable` → 重启 dev 即恢复；连带陈旧 `node_modules/.vite` 预构建缓存让 fresh-load 出现 React 双副本（`Cannot read properties of null (reading 'useCallback')`，日志里两个 `?v=` hash chunk 混用）→ `rm -rf node_modules/.vite` 后重启 dev
+- 识别信号补充：dev 启动输出 `injecting env (0)` 不是异常（变量已在 process.env 中被 dotenv 跳过不覆盖）；组合命令 `rm -rf node_modules/.vite && pnpm run dev` 可能报 `Port 3015 already in use` 且 exit 1，但 taro watch 进程仍会接管端口正常服务，以 curl+日志实测为准
 
 ## Lessons
 
