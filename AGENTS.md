@@ -15,7 +15,8 @@
 - **组件层**：`Calendar`（月历+六项图例）、`CycleStatusCard`（渐变+`hintText` 预测提示透传）、`SymptomForm`（空保存拦截）、`ProgressRing`、`CycleTrendLine`（纯 View/CSS 折线，640×240 画布+`Taro.pxTransform` 内联几何，健康分析页复用它渲染体温曲线）；图表类组件可被任意数值序列复用
 - **cycle-utils**：getDayInfo 阶段判定（经期区间为单一事实源）+ `predictNextPeriodStart` 预测单一事实源 + `getPredictionHint`（仅 1 条记录/近两周期差>7 时输出「预测仅供参考」文案）
 - **知识科普**：articles 表（content JSONB 章节数组）+ 公开读 RLS；`pages/knowledge` 云端列表+分类胶囊+按当前周期阶段推荐条；`pages/knowledge-detail` 章节渲染+错误/不存在态；`parseArticleSections` 容错解析 JSONB
-- **管理后台**：`pages/article-admin`（发布/编辑/下架/删除/定时发布 Picker/AI 生成草稿回填）；`profile.role === 'admin'` 时才在「我的」页注入入口；`settings` 页提醒开关接 `requestSubscribeMessage`（weapp 门控，模板 ID 空时 modal 降级）；首页按 `remind_enabled && 预测 0-3 天 && 非经期 && 未关闭` 显示可关闭提醒横幅（当日关闭状态存 Storage）
+- **管理后台**：`pages/article-admin`（发布/编辑/下架/删除/定时发布 Picker/AI 生成草稿回填）+ 页面级守卫（roleState：未登录→登录按钮、非 admin→「无权限」空态，拼 URL 也看不到管理界面）；`profile.role === 'admin'` 时才在「我的」页注入入口；`settings` 页提醒开关接 `requestSubscribeMessage`（weapp 门控，模板 ID 空时 modal 降级），未登录显示「去登录」按钮；首页按 `remind_enabled && 预测 0-3 天 && 非经期 && 未关闭` 显示可关闭提醒横幅（当日关闭状态存 Storage），确认云端提醒后当日联动收起本地横幅
+- **管理员与权限**：role 唯一来源 `profiles.role`（CHECK user/admin），提权只能走服务端 SQL（`UPDATE profiles SET role='admin' WHERE id='...'`）；三道防线：①数据库列级 GRANT（迁移 tighten_profiles_update_grants：REVOKE UPDATE 后 GRANT UPDATE(nickname, avatar_url)，anon/authenticated 无法自改 role）②`api/profile.ts` updateProfile 白名单只透传昵称/头像 ③article-admin 页面守卫；`is_admin_user()` SECURITY DEFINER 决定 articles 写操作 RLS；示例行转真实补齐到 cycles：updateCycle 保存时强制 `is_sample: false`（与 daily_symptoms 同口径，防「清除示例」误删用户补录的周期）
 - **云函数（functions/，部署即生效）**：`period-reminder`（每日检查提醒候选+微信订阅消息，凭据未配置时降级为纯统计）、`article-draft-gen`（校验登录+admin 角色后调平台 AI 生成文章草稿 JSON）。源码就绪，当前云函数额度受限未部署——AI 草稿走本地降级、订阅消息推送待部署后补上
 - **定时任务**（单一每小时 SQL 任务，依次两条 SELECT）：① `publish_scheduled_articles()` 把到点的 `publish_at` 文章自动上线；② `queue_period_reminders()` 每日提醒入队（函数内部幂等，同日同预测只写一条）
 - **经期提醒队列**：`period_reminders` 表（UNIQUE(user_id, remind_date, predicted_start) 幂等）+ RLS（SELECT/UPDATE 限 `user_id = auth.uid()`）+ 部分索引 (user_id, remind_date) WHERE is_read=false；`queue_period_reminders()` SECURITY DEFINER（REVOKE PUBLIC + GRANT EXECUTE 给 `<database>_authenticator`），预测口径与前端同构：相邻 start_date 差值取 20-45 天窗口平均 → 从最近周期按平均步进滚动到未来 → 0-3 天且 end_date 非空（不在经期中）才入队；首页登录后拉当日未读提醒 `Taro.showModal` 弹窗，确认后 `markReminderRead`，读取失败静默（本地预测横幅兜底）
@@ -56,3 +57,6 @@
 - **SQL 造数前先查表唯一约束（daily_symptoms 有 user_id+record_date 唯一键）；清理按本轮标记（is_sample/记录 ID）定位**
 - Taro.request 的 `SuccessCallbackResult` 泛型不接受 `unknown` → 用 `Record<string, unknown>` 声明再逐字段收窄
 - SQL 端提醒预测与前端预测可能差 1 天（平均周期取样口径不同：SQL 用 24 个月内全部相邻差值，前端 store 可能按近几条取）——两端预测都落在 0-3 天窗口内即触发提醒，属可接受偏差；把 `queue_period_reminders()` 合并进每小时任务正是为容忍这种口径漂移
+- **Supabase 默认对 anon/authenticated GRANT 全表权限，RLS 策略只限「行」不限「列」** → 防普通用户自改敏感列（如 profiles.role）必须列级收窄：`REVOKE UPDATE ON TABLE ... FROM anon, authenticated; GRANT UPDATE (白名单列) ...`；API 层字段白名单只是第二道防线，数据库权限才是硬约束
+- `meoo-cli cloud query --sql` 多语句只返回最后一条 SELECT 的结果 → 需要多份数据时分开单语句查询
+- store 的 loaded 只在 fetch 成功才置 true → 页面「加载中」判断要带 error 短路（`!loaded && !error`），否则失败后永远卡加载态

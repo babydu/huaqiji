@@ -25,6 +25,7 @@ export default function RecordPage() {
   const {
     items: cycles,
     loaded: cyclesLoaded,
+    error: cyclesError,
     fetch: fetchCycles,
     update: updateCycle,
     getLatestCycle,
@@ -183,7 +184,8 @@ export default function RecordPage() {
     : phaseStyle.label || '今日';
   const badgeIcon = badgeIsPeriod ? 'i-lucide-droplet' : phaseStyle.icon;
 
-  if (!authLoaded || !cyclesLoaded) {
+  /* 失败不再卡「加载中」：出错时进入主视图展示错误横幅 + 重试 */
+  if (!authLoaded || (!cyclesLoaded && !cyclesError)) {
     return (
       <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
         <Text className="text-muted-foreground">加载中...</Text>
@@ -204,6 +206,40 @@ export default function RecordPage() {
       </View>
 
       <View className="px-4 space-y-4">
+        {/* 加载失败横幅：可重试，不再静默 */}
+        {cyclesError && (
+          <View
+            className="card-soft flex items-start gap-2 px-4 py-3"
+            style={{ borderColor: '#F0C9C9' }}
+          >
+            <View
+              className="i-lucide-cloud-off flex-shrink-0 mt-1"
+              style={{ width: '16px', height: '16px', color: '#E05252' }}
+            />
+            <View className="flex-1">
+              <Text className="text-xs font-bold block" style={{ color: COLOR.foreground }}>
+                经期数据加载失败
+              </Text>
+              <Text className="text-xs mt-1 block" style={{ color: COLOR.mutedForeground }}>
+                {cyclesError}
+              </Text>
+            </View>
+            <View
+              className="px-3 py-1 rounded-full flex-shrink-0 btn-press"
+              style={{ backgroundColor: hexToRgba(COLOR.primary, 0.12) }}
+              onClick={() => {
+                fetchCycles();
+                fetchRecent(7);
+                fetchSettings();
+              }}
+            >
+              <Text className="text-xs font-bold" style={{ color: COLOR.primary }}>
+                重试
+              </Text>
+            </View>
+          </View>
+        )}
+
         {/* 今日记录卡：经期状态 + 当日症状合并 */}
         <View className="card-soft p-5">
           <View className="flex items-center justify-between mb-4">

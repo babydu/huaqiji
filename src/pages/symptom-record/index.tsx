@@ -6,7 +6,7 @@ import { useSymptomStore } from '@/store/symptom-store';
 import { useCycleStore } from '@/store/cycle-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { useAuthStore } from '@/store/auth-store';
-import { getDayInfo, getPhaseStyle, hexToRgba, daysBetween } from '@/lib/cycle-utils';
+import { getDayInfo, getPhaseStyle, hexToRgba, daysBetween, toDateStr } from '@/lib/cycle-utils';
 import type { DailySymptom } from '@/api/symptoms';
 import { useTheme } from '@/store/theme-store';
 
@@ -26,8 +26,9 @@ function friendlyDate(dateStr: string) {
 export default function SymptomRecordPage() {
   const { COLOR, GRADIENT_HERO, themeKey } = useTheme();
   const router = useRouter();
-  const date = router.params.date || new Date().toISOString().split('T')[0];
-  const todayStr = new Date().toISOString().split('T')[0];
+  // 默认日期一律用本地时区（toISOString 是 UTC，东八区凌晨会差一天）
+  const date = router.params.date || toDateStr(new Date());
+  const todayStr = toDateStr(new Date());
   const isToday = date === todayStr;
   const { user } = useAuthStore();
   const { getByDate, save } = useSymptomStore();

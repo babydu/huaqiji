@@ -33,7 +33,8 @@ export async function createCycle(input: CycleInsert): Promise<Cycle> {
 export async function updateCycle(id: string, input: CycleUpdate): Promise<Cycle> {
   const { data, error } = await supabase
     .from('cycles')
-    .update({ ...input, updated_at: new Date().toISOString() })
+    // 用户补录过的示例行转为真实记录（与 daily_symptoms 同口径），避免被「清除示例」误删
+    .update({ ...input, is_sample: false, updated_at: new Date().toISOString() })
     .eq('id', id)
     .select('*')
     .single();

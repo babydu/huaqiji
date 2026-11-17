@@ -5,6 +5,7 @@ import { useSettingsStore } from '@/store/settings-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useTheme } from '@/store/theme-store';
 import { REMINDER_TEMPLATE_ID } from '@/lib/reminder';
+import { redirectToLogin } from '@/lib/redirect-to-login';
 
 const PERIOD_DAYS_OPTIONS = Array.from({ length: 10 }, (_, i) => `${i + 3}`);
 const CYCLE_DAYS_OPTIONS = Array.from({ length: 15 }, (_, i) => `${i + 21}`);
@@ -87,8 +88,17 @@ export default function SettingsPage() {
 
   if (!user) {
     return (
-      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
-        <Text className="text-muted-foreground">请先登录</Text>
+      <View
+        className={`min-h-screen bg-background flex flex-col items-center justify-center gap-4 theme-${themeKey}`}
+      >
+        <Text className="text-muted-foreground">登录后才能同步你的设置</Text>
+        <View
+          className="px-6 py-2 rounded-full btn-press"
+          style={{ background: GRADIENT_BUTTON, boxShadow: SHADOW_SOFT }}
+          onClick={() => redirectToLogin('/pages/settings/index')}
+        >
+          <Text className="text-sm font-bold" style={{ color: COLOR.white }}>去登录</Text>
+        </View>
       </View>
     );
   }

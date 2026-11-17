@@ -12,6 +12,8 @@ import {
   generateArticleDraft,
 } from '@/api/articles';
 import type { Article, ArticleSection } from '@/api/articles';
+import { getProfile, isAdminProfile } from '@/api/profile';
+import { redirectToLogin } from '@/lib/redirect-to-login';
 
 const CATEGORY_OPTIONS = ['经期保健', '排卵知识', '情绪管理', '饮食健康'];
 
@@ -81,6 +83,30 @@ export default function ArticleAdminPage() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  /* 页面守卫：未登录跳登录，非管理员一律「无权限」空态。
+     管理入口只在「我的」页对 admin 注入，且本页加第二道校验，
+     保证文章管理后台不暴露给普通用户（即使拼 URL 也看不到界面框架）。 */
+  const [roleState, setRoleState] = useState<'loading' | 'admin' | 'forbidden' | 'signed-out'>(
+    user ? 'loading' : 'signed-out',
+  );
+  useEffect(() => {
+    if (!user) {
+      setRoleState('signed-out');
+      return;
+    }
+    let alive = true;
+    getProfile(user.id)
+      .then((profile) => {
+        if (alive) setRoleState(isAdminProfile(profile) ? 'admin' : 'forbidden');
+      })
+      .catch(() => {
+        if (alive) setRoleState('forbidden');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [user]);
 
   const openNew = () => {
     setEditingId(null);
@@ -234,6 +260,42 @@ export default function ArticleAdminPage() {
       sections: f.sections.length > 1 ? f.sections.filter((_, i) => i !== idx) : f.sections,
     }));
   };
+
+  /* ---------- 访问守卫 ---------- */
+  if (roleState === 'loading') {
+    return (
+      <View className={`min-h-screen bg-background flex items-center justify-center theme-${themeKey}`}>
+        <Text className="text-muted-foreground">加载中...</Text>
+      </View>
+    );
+  }
+  if (roleState !== 'admin') {
+    return (
+      <View className={`min-h-screen bg-background flex flex-col items-center justify-center gap-3 theme-${themeKey}`}>
+        <View
+          className="i-lucide-shield-off"
+          style={{ width: '32px', height: '32px', color: COLOR.mutedForeground }}
+        />
+        {roleState === 'signed-out' ? (
+          <>
+            <Text className="text-sm" style={{ color: COLOR.foreground }}>请先登录</Text>
+            <View
+              className="px-6 py-2 rounded-full btn-press"
+              style={{ background: GRADIENT_BUTTON }}
+              onClick={() => redirectToLogin('/pages/article-admin/index')}
+            >
+              <Text className="text-sm font-bold" style={{ color: COLOR.white }}>去登录</Text>
+            </View>
+          </>
+        ) : (
+          <>
+            <Text className="text-sm" style={{ color: COLOR.foreground }}>无权限访问</Text>
+            <Text className="text-xs" style={{ color: COLOR.mutedForeground }}>该页面仅限管理员使用</Text>
+          </>
+        )}
+      </View>
+    );
+  }
 
   /* ---------- 编辑态 ---------- */
   if (mode === 'edit') {

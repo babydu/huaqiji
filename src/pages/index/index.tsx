@@ -101,6 +101,8 @@ export default function IndexPage() {
               console.warn('[index] 提醒标记已读失败，可能重复弹出');
             });
             setQueuedReminder(null);
+            // 云端提醒已确认，当日不再重复弹本地预测横幅
+            dismissReminder();
           },
         });
       })
