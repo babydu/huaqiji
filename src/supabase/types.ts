@@ -134,6 +134,42 @@ export type Database = {
         }
         Relationships: []
       }
+      period_reminders: {
+        Row: {
+          created_at: string
+          days_until: number
+          id: string
+          is_read: boolean
+          message: string
+          predicted_start: string
+          read_at: string | null
+          remind_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          days_until: number
+          id?: string
+          is_read?: boolean
+          message: string
+          predicted_start: string
+          read_at?: string | null
+          remind_date: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          days_until?: number
+          id?: string
+          is_read?: boolean
+          message?: string
+          predicted_start?: string
+          read_at?: string | null
+          remind_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -213,6 +249,10 @@ export type Database = {
         Returns: boolean
       }
       publish_scheduled_articles: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      queue_period_reminders: {
         Args: Record<PropertyKey, never>
         Returns: number
       }

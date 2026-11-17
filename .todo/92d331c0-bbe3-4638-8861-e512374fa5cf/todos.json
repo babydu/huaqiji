@@ -1,0 +1,50 @@
+[
+  {
+    "content": "查额度规则 + 确认替代方案边界（AI 客户端直调/SQL 提醒队列）",
+    "id": "r1",
+    "priority": "high",
+    "skills": [
+      "meoo-cloud",
+      "meoo-llm-ai"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "AI 草稿：api/articles.ts 双路径 + admin 页适配（完成）",
+    "id": "r2",
+    "priority": "high",
+    "skills": [
+      "meoo-llm-ai",
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "经期提醒：迁移+合并定时任务+首页队列接线（完成，队列断言已过）",
+    "id": "r3",
+    "priority": "high",
+    "skills": [
+      "meoo-cloud",
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "validate 双绿 + dev 重启（完成，浏览器日志无 error）",
+    "id": "r4",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "completed"
+  },
+  {
+    "content": "验证：cron 试跑 + SQL 断言 + 档案更新 + 交付总结（完成）",
+    "id": "r5",
+    "priority": "high",
+    "skills": [
+      "meoo-cloud"
+    ],
+    "status": "completed"
+  }
+]

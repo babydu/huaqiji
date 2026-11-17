@@ -208,7 +208,8 @@ export default function ArticleAdminPage() {
         icon: draft.icon && ICON_OPTIONS.includes(draft.icon) ? draft.icon : f.icon,
         sections: draft.sections.length > 0 ? draft.sections : f.sections,
       }));
-      Taro.showToast({ title: '草稿已生成，请核对后保存', icon: 'none' });
+      const sourceLabel = draft.source === 'local' ? '已生成快速草稿模板，请核对润色' : '草稿已生成，请核对后保存';
+      Taro.showToast({ title: sourceLabel, icon: 'none' });
     } catch (e) {
       Taro.showModal({ title: 'AI 生成失败', content: (e as Error).message, showCancel: false });
     } finally {
@@ -266,7 +267,7 @@ export default function ArticleAdminPage() {
                 AI 生成草稿
               </Text>
               <Text className="text-xs flex-1" style={{ color: COLOR.mutedForeground }}>
-                生成后需人工核对再发布
+                智能/模板初稿，发布前需人工核对
               </Text>
             </View>
             <View className="flex gap-2">

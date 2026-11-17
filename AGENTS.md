@@ -10,13 +10,15 @@
 
 - **数据流**：页面 → Store (zustand) → API 层 → Supabase；页面/组件/store 禁止直接 import supabase
 - **Store 层**：`auth-store`（认证）、`cycle-store`/`symptom-store`/`settings-store`（均含 `error: string | null`，fetch 失败不再静默）、`theme-store`（主题切换+本地持久化）
-- **API 层**：`api/cycles.ts`、`api/symptoms.ts`、`api/settings.ts`、`api/profile.ts`（含 `isAdminProfile`）、`api/articles.ts`（列表/详情/CRUD/AI 草稿）；listCycles/listRecentSymptoms 带 24 个月/指定天数时间窗口
+- **API 层**：`api/cycles.ts`、`api/symptoms.ts`、`api/settings.ts`、`api/profile.ts`（含 `isAdminProfile`）、`api/articles.ts`（列表/详情/CRUD/AI 草稿）、`api/reminders.ts`（提醒队列读取/标记已读）；listCycles/listRecentSymptoms 带 24 个月/指定天数时间窗口
+- **AI 草稿双路径**：`generateArticleDraft` 先调云函数 `article-draft-gen`（携带 access_token，真 AI）；`DraftFunctionError` 状态码 400/401/403（业务/权限）直接抛出，404/405/0（未部署/网络）自动降级 `buildLocalDraft` 本地模板草稿，`draft.source` 标注 `ai | local`，管理页 toast 与卡片说明如实区分
 - **组件层**：`Calendar`（月历+六项图例）、`CycleStatusCard`（渐变+`hintText` 预测提示透传）、`SymptomForm`（空保存拦截）、`ProgressRing`、`CycleTrendLine`（纯 View/CSS 折线，640×240 画布+`Taro.pxTransform` 内联几何，健康分析页复用它渲染体温曲线）；图表类组件可被任意数值序列复用
 - **cycle-utils**：getDayInfo 阶段判定（经期区间为单一事实源）+ `predictNextPeriodStart` 预测单一事实源 + `getPredictionHint`（仅 1 条记录/近两周期差>7 时输出「预测仅供参考」文案）
 - **知识科普**：articles 表（content JSONB 章节数组）+ 公开读 RLS；`pages/knowledge` 云端列表+分类胶囊+按当前周期阶段推荐条；`pages/knowledge-detail` 章节渲染+错误/不存在态；`parseArticleSections` 容错解析 JSONB
 - **管理后台**：`pages/article-admin`（发布/编辑/下架/删除/定时发布 Picker/AI 生成草稿回填）；`profile.role === 'admin'` 时才在「我的」页注入入口；`settings` 页提醒开关接 `requestSubscribeMessage`（weapp 门控，模板 ID 空时 modal 降级）；首页按 `remind_enabled && 预测 0-3 天 && 非经期 && 未关闭` 显示可关闭提醒横幅（当日关闭状态存 Storage）
-- **云函数（functions/，部署即生效）**：`period-reminder`（每日检查提醒候选+微信订阅消息，凭据未配置时降级为纯统计）、`article-draft-gen`（校验登录+admin 角色后调平台 AI 生成文章草稿 JSON）
-- **定时任务**：`publish_scheduled_articles()` SECURITY DEFINER 数据库函数（REVOKE PUBLIC + GRANT EXECUTE 给 `<database>_authenticator`）由每小时 SQL 定时任务调用，把到点的 `publish_at` 文章自动上线
+- **云函数（functions/，部署即生效）**：`period-reminder`（每日检查提醒候选+微信订阅消息，凭据未配置时降级为纯统计）、`article-draft-gen`（校验登录+admin 角色后调平台 AI 生成文章草稿 JSON）。源码就绪，当前云函数额度受限未部署——AI 草稿走本地降级、订阅消息推送待部署后补上
+- **定时任务**（单一每小时 SQL 任务，依次两条 SELECT）：① `publish_scheduled_articles()` 把到点的 `publish_at` 文章自动上线；② `queue_period_reminders()` 每日提醒入队（函数内部幂等，同日同预测只写一条）
+- **经期提醒队列**：`period_reminders` 表（UNIQUE(user_id, remind_date, predicted_start) 幂等）+ RLS（SELECT/UPDATE 限 `user_id = auth.uid()`）+ 部分索引 (user_id, remind_date) WHERE is_read=false；`queue_period_reminders()` SECURITY DEFINER（REVOKE PUBLIC + GRANT EXECUTE 给 `<database>_authenticator`），预测口径与前端同构：相邻 start_date 差值取 20-45 天窗口平均 → 从最近周期按平均步进滚动到未来 → 0-3 天且 end_date 非空（不在经期中）才入队；首页登录后拉当日未读提醒 `Taro.showModal` 弹窗，确认后 `markReminderRead`，读取失败静默（本地预测横幅兜底）
 - **分享**：首页/健康分析/知识列表/知识详情均接 `Taro.useShareAppMessage`（hook 页面顶层无条件调用）+ 页面 config `enableShareAppMessage: true`
 - **文件上传**：`lib/upload.ts`；头像走 `avatars` 公开桶
 - **多主题**：五套主题，色值中心 `src/app.css` + `src/lib/themes.ts`；阶段语义色跨主题恒定
@@ -32,6 +34,7 @@
 - ❌ 预览截图通道 `browser-use preview URL mismatch`（沙箱重建后用户预览 iframe 还挂在旧会话）+ 降级沙箱浏览器截图指令超时 → 无法出图时改用「浏览器日志证实渲染正常 + SQL 断言」替代验收，等用户刷新预览后自行查看
 - ❌ Bash 持久会话变量不跨调用保留 → 依赖 env 的 curl 单条命令内完成
 - ❌ `pkill -f "pnpm run dev"` 被沙箱安全拦截 → 重启 dev 直接再次运行（自动替换旧进程）
+- ❌ 新建第二个 SQL 定时任务报「已启用的定时任务数量已达上限」（已有每小时发布任务占位）→ 把新函数合并进既有任务（同名 apply 更新，一次跑两条 SELECT）；提醒函数幂等，每小时跑无副作用
 
 ## Lessons
 
@@ -48,4 +51,6 @@
 - Taro 内联 style 里 `'Nrpx'` 字面量在 H5 是非法 CSS 被整条丢弃 → 跨端内联几何一律 `Taro.pxTransform(n)`
 - Tailwind 禁用清单（小数值类名/任意值/bg-color-N）由 eslint 强制；页面禁止 import supabase（走 api 层）
 - 测试规格预期值按实现口径推算：周期长度=相邻 start_date 的 daysBetween；经期天数=daysBetween(start,end)+1
-- SQL 造数前先查表唯一约束（daily_symptoms 有 user_id+record_date 唯一键）；清理按本轮标记（is_sample/记录 ID）定位
+- **SQL 造数前先查表唯一约束（daily_symptoms 有 user_id+record_date 唯一键）；清理按本轮标记（is_sample/记录 ID）定位**
+- Taro.request 的 `SuccessCallbackResult` 泛型不接受 `unknown` → 用 `Record<string, unknown>` 声明再逐字段收窄
+- SQL 端提醒预测与前端预测可能差 1 天（平均周期取样口径不同：SQL 用 24 个月内全部相邻差值，前端 store 可能按近几条取）——两端预测都落在 0-3 天窗口内即触发提醒，属可接受偏差；把 `queue_period_reminders()` 合并进每小时任务正是为容忍这种口径漂移

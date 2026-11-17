@@ -8,6 +8,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { getDayInfo, daysBetween, hexToRgba, getPredictionHint, toDateStr } from '@/lib/cycle-utils';
 import { redirectToLogin } from '@/lib/redirect-to-login';
+import { listPendingReminders, markReminderRead, type PeriodReminder } from '@/api/reminders';
 import { IS_DEV } from '@/presets/env';
 import { useTheme } from '@/store/theme-store';
 
@@ -78,6 +79,35 @@ export default function IndexPage() {
     Taro.setStorageSync('period_reminder_dismissed', toDateStr(new Date()));
     setReminderClosed(true);
   };
+
+  // 云端提醒队列：定时任务每日检查并写入，打开小程序时弹出当日未读提醒；
+  // 读取失败静默（本地预测横幅兜底），确认后标记已读防止重复打扰
+  const [queuedReminder, setQueuedReminder] = useState<PeriodReminder | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    const today = toDateStr(new Date());
+    listPendingReminders(user.id, today)
+      .then((rows) => {
+        if (rows.length === 0) return;
+        const first = rows[0];
+        setQueuedReminder(first);
+        Taro.showModal({
+          title: '经期临近提醒',
+          content: first.message,
+          confirmText: '知道了',
+          showCancel: false,
+          success: () => {
+            markReminderRead(first.id).catch(() => {
+              console.warn('[index] 提醒标记已读失败，可能重复弹出');
+            });
+            setQueuedReminder(null);
+          },
+        });
+      })
+      .catch((e) => {
+        console.warn('[index] 提醒队列读取失败，走本地预测横幅兜底:', e instanceof Error ? e.message : e);
+      });
+  }, [user]);
 
   const avgCycleLength = getAverageCycleLength();
   const avgPeriodLength = settings?.default_period_days || 5;
