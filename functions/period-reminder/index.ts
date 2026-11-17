@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
     }
 
     if (!canPush) {
-      console.info(`[${functionName]} done ${requestId}: candidates=${candidates.length} but push disabled (no credentials)`);
+      console.info(`[${functionName}] done ${requestId}: candidates=${candidates.length} but push disabled (no credentials)`);
       return new Response(JSON.stringify({ summary: { enabled: settings.length, candidates: candidates.length, sent: 0, skipped: candidates.length, failed: 0, degraded: true } }), { headers: jsonHeaders });
     }
 
