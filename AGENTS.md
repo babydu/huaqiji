@@ -60,3 +60,4 @@
 - **Supabase 默认对 anon/authenticated GRANT 全表权限，RLS 策略只限「行」不限「列」** → 防普通用户自改敏感列（如 profiles.role）必须列级收窄：`REVOKE UPDATE ON TABLE ... FROM anon, authenticated; GRANT UPDATE (白名单列) ...`；API 层字段白名单只是第二道防线，数据库权限才是硬约束
 - `meoo-cli cloud query --sql` 多语句只返回最后一条 SELECT 的结果 → 需要多份数据时分开单语句查询
 - store 的 loaded 只在 fetch 成功才置 true → 页面「加载中」判断要带 error 短路（`!loaded && !error`），否则失败后永远卡加载态
+- **产品复盘发现（2026-11-24，待修复）**：「我的」页 streakDays 口径错误——实为相邻周期开始日配对数（记 5 个周期显示 4），被标成「连续记录」；正确口径应按 daily_symptoms 连续记录日数计算（迭代清单见 outputs/花期记产品复盘与迭代清单.md，P0 首位）；知识推荐条 `articles.find(按分类)` 取列表第一篇、无排序无兜底，分类为空时推荐条静默消失
