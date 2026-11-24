@@ -63,3 +63,4 @@
 - store 的 loaded 只在 fetch 成功才置 true → 页面「加载中」判断要带 error 短路（`!loaded && !error`），否则失败后永远卡加载态
 - **产品复盘修复（2026-11-24 已完成）**：「我的」页 streakDays 旧口径（相邻周期开始日配对数）已替换为 `computeStreakDays` 按 daily_symptoms 连续天数（示例行剔除）；知识推荐条 articles.find 第一篇的缺陷已改为最新优先+相邻兜底+每日轮换；P0×5 + P1×3 全部落地，状态标记见 outputs/花期记产品复盘与迭代清单.md
 - 快捷记录 chips 直接调 `symptomStore.save(date, {flow_level|mood})` 局部 upsert——DailySymptomInsert 的 flow_level/mood 是宽松 string 枚举，无需断言；回顾卡症状入参用结构化 `DailySymptomLike`（record_date+mood）即可复用 DailySymptom[]
+- **有唯一键的「先查后插」是 TOCTOU 竞态**：daily_symptoms 并发保存（首页/记录页双实例、快速双击）时两个请求都判定不存在 → 第二个 insert 撞 `UNIQUE(user_id, record_date)` 返回 409 → upsertSymptom 已改为单请求 `.upsert(..., { onConflict: 'user_id,record_date' })`（Supabase 冲突分支只更新 payload 列，patch 语义保留），QuickRecordChips 加模块级 saveInFlight 锁跨实例串行化

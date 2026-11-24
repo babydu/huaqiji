@@ -30,12 +30,17 @@ interface QuickRecordChipsProps {
  * 一键快捷记录：点一下即 upsert 当日记录（3 步变 1 步）。
  * 再点同一项为取消；经期未开始时点经量会先创建经期（由调用方 onNeedPeriodStart 决定）。
  */
+/* 模块级保存锁：首页与记录页各挂一个实例，组件内 state 互不可见，
+   并发双击会让同一天同时发两条 upsert——在入口统一串行化 */
+let saveInFlight = false;
+
 export function QuickRecordChips({ date, activeFlow, activeMood }: QuickRecordChipsProps) {
   const { COLOR } = useTheme();
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const tap = async (key: string, input: { flow_level?: string; mood?: string }) => {
-    if (busyKey) return;
+    if (busyKey || saveInFlight) return;
+    saveInFlight = true;
     setBusyKey(key);
     try {
       await useSymptomStore.getState().save(date, input);
@@ -43,6 +48,7 @@ export function QuickRecordChips({ date, activeFlow, activeMood }: QuickRecordCh
     } catch (e) {
       Taro.showToast({ title: e instanceof Error ? e.message : '保存失败，请重试', icon: 'none' });
     } finally {
+      saveInFlight = false;
       setBusyKey(null);
     }
   };

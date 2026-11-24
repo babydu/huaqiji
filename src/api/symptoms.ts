@@ -30,25 +30,19 @@ export async function getSymptomByDate(userId: string, date: string): Promise<Da
 }
 
 export async function upsertSymptom(userId: string, date: string, input: Partial<DailySymptomInsert>): Promise<DailySymptom> {
-  const existing = await getSymptomByDate(userId, date);
-  if (existing) {
-    const { data, error } = await supabase
-      .from('daily_symptoms')
-      .update({ ...input, is_sample: false, updated_at: new Date().toISOString() })
-      .eq('id', existing.id)
-      .select('*')
-      .single();
-    if (error) throw new Error(`更新症状记录失败: ${error.message}`);
-    if (!data) throw new Error('更新症状记录失败：未返回数据');
-    return data;
-  }
+  /* 原子 upsert（ON CONFLICT user_id+record_date）：旧「先查后插」在并发保存时
+     两个请求都判定不存在 → 第二个 insert 撞唯一键返回 409；单请求合并写入根治。
+     冲突时只更新传入列（patch 语义不变），并强制 is_sample:false 防清除示例误删补录 */
   const { data, error } = await supabase
     .from('daily_symptoms')
-    .insert({ ...input, user_id: userId, record_date: date })
+    .upsert(
+      { ...input, user_id: userId, record_date: date, is_sample: false, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id,record_date' },
+    )
     .select('*')
     .single();
-  if (error) throw new Error(`创建症状记录失败: ${error.message}`);
-  if (!data) throw new Error('创建症状记录失败：未返回数据');
+  if (error) throw new Error(`保存症状记录失败: ${error.message}`);
+  if (!data) throw new Error('保存症状记录失败：未返回数据');
   return data;
 }
 
