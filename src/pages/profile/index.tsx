@@ -7,7 +7,7 @@ import { useCycleStore } from '@/store/cycle-store';
 import { useSymptomStore } from '@/store/symptom-store';
 import { useSettingsStore } from '@/store/settings-store';
 import { redirectToLogin } from '@/lib/redirect-to-login';
-import { toDateStr } from '@/lib/cycle-utils';
+import { toDateStr, computeStreakDays } from '@/lib/cycle-utils';
 import { IS_DEV } from '@/presets/env';
 import { useTheme } from '@/store/theme-store';
 
@@ -242,18 +242,13 @@ export default function ProfilePage() {
   const avatarChar = nickname.slice(0, 1).toUpperCase();
 
   const cycleCount = cycles.length;
+  /* 连续记录口径修正：按「症状记录的连续天数」计算（示例行不计入），
+     旧口径是相邻周期配对数（记 5 个周期显示 4），与「连续记录」语义不符 */
   const streakDays = (() => {
-    if (cycles.length < 2) return 0;
-    const sorted = [...cycles].sort((a, b) => b.start_date.localeCompare(a.start_date));
-    let maxStreak = 0;
-    for (let i = 0; i < sorted.length - 1; i++) {
-      const diff = Math.round(
-        (new Date(sorted[i].start_date).getTime() - new Date(sorted[i + 1].start_date).getTime()) /
-          86400000,
-      );
-      if (diff > 0) maxStreak++;
-    }
-    return maxStreak;
+    const realDates = symptoms.filter((s) => !s.is_sample).map((s) => s.record_date);
+    const streak = computeStreakDays(realDates, toDateStr(new Date()));
+    console.log('[profile] streak 口径修正生效', { legacyPairs: Math.max(cycles.length - 1, 0), streakDays: streak });
+    return streak;
   })();
 
   if (!authLoaded || (user && !cyclesLoaded)) {

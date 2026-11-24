@@ -1,82 +1,75 @@
 [
   {
-    "content": "取证：profiles 列清单/GRANT 现状/演示账号 role + 读齐待改文件",
-    "id": "p1",
-    "priority": "high",
-    "skills": [
-      "meoo-cloud"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "迁移：profiles 列级 UPDATE 权限收窄（已执行+断言+行为实测 403）",
-    "id": "p2",
-    "priority": "high",
-    "skills": [
-      "meoo-cloud"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "api/profile.ts 过滤 role 字段（完成）",
-    "id": "p3",
-    "priority": "high",
-    "skills": [
-      "meoo-cloud"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "article-admin 页面守卫（完成）",
-    "id": "p4",
+    "content": "读齐待改文件（cycle-utils/symptoms api+store/record/knowledge/index/SymptomForm）",
+    "id": "s1",
     "priority": "high",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "in_progress"
   },
   {
-    "content": "record 错误横幅+重试；symptom-record toDateStr；settings 登录按钮（完成）",
-    "id": "p5",
+    "content": "P0-1 修正 streak 口径（按症状连续记录天数）+ 首页展示",
+    "id": "s2",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "P0-2 一键快捷记录 chips 组件 + 记录页接入；P1-8 首页今日记录直达",
+    "id": "s3",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "P0-5 示例态转化出口；P0-3 预测置信度量化提示",
+    "id": "s4",
+    "priority": "high",
+    "skills": [
+      "taro-project"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "P0-4 知识推荐兑底+最新优先+每日轮换",
+    "id": "s5",
     "priority": "medium",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   },
   {
-    "content": "首页提醒确认后当日收起本地横幅（完成）",
-    "id": "p6",
+    "content": "P1-7 黄体期 PMS 提醒 + 痛经个性化文案（SQL 扩展，每周期只发一次）",
+    "id": "s6",
+    "priority": "high",
+    "skills": [
+      "meoo-cloud"
+    ],
+    "status": "pending"
+  },
+  {
+    "content": "P1-6 周期回顾报告卡（经期结束后首页叙事）",
+    "id": "s7",
     "priority": "medium",
     "skills": [
       "taro-project"
     ],
-    "status": "completed"
+    "status": "pending"
   },
   {
-    "content": "核实三处：knowledge/profile-edit 无需改；cycles 示例行转真实已补",
-    "id": "p7",
-    "priority": "medium",
-    "skills": [
-      "taro-project"
-    ],
-    "status": "completed"
-  },
-  {
-    "content": "validate 双绿 + dev 重启 + SQL 断言 + 日志验证（全部通过）",
-    "id": "p8",
+    "content": "验证：validate+dev+SQL 试跑断言 + 档案与清单同步 + 总结",
+    "id": "s8",
     "priority": "high",
     "skills": [
       "meoo-cloud",
       "taro-project"
     ],
-    "status": "completed"
-  },
-  {
-    "content": "AGENTS.md + 发布前状态总结 + CompleteTask（完成）",
-    "id": "p9",
-    "priority": "high",
-    "skills": [],
-    "status": "completed"
+    "status": "pending"
   }
 ]

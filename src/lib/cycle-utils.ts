@@ -156,6 +156,44 @@ export function getPredictionHint(
 }
 
 /**
+ * 预测置信度量化：基于 20-45 天窗口内全部周期间隔的标准差，
+ * 输出「预测误差约 ±X 天」。有效样本 <3 时返回 null（样本不足不承诺精度）。
+ */
+export function getPredictionConfidence(cycles: { start_date: string }[]): { days: number; note: string } | null {
+  const sorted = [...cycles].sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const lengths: number[] = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const d = daysBetween(sorted[i - 1].start_date, sorted[i].start_date);
+    if (d >= MIN_CYCLE_LENGTH && d <= MAX_CYCLE_LENGTH) lengths.push(d);
+  }
+  if (lengths.length < 3) return null;
+  const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+  const sd = Math.sqrt(lengths.reduce((a, b) => a + (b - mean) * (b - mean), 0) / lengths.length);
+  const days = Math.max(1, Math.round(sd));
+  const note =
+    days <= 2
+      ? `你的周期很规律，预测误差约 ±${days} 天`
+      : `预测误差约 ±${days} 天，坚持记录会更准`;
+  return { days, note };
+}
+
+/**
+ * 连续记录天数（streak）：按症状记录日期去重从今天（或宽限到昨天）向前数，
+ * 中断即清零。调用方需先剔除示例行，示例不计入真实坚持。
+ */
+export function computeStreakDays(recordDates: string[], today: string): number {
+  const set = new Set(recordDates);
+  let cursor = set.has(today) ? today : addDays(today, -1);
+  if (!set.has(cursor)) return 0;
+  let n = 0;
+  while (set.has(cursor)) {
+    n++;
+    cursor = addDays(cursor, -1);
+  }
+  return n;
+}
+
+/**
  * 阶段视觉映射：每个周期阶段绑定一个语义色与渐变（色值跨主题恒定，
  * 形成稳定的「阶段色彩语言」），unknown/黄体回退主题 hero 渐变。
  */

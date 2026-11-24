@@ -6,9 +6,12 @@ import { CycleStatusCard } from '@/components/CycleStatusCard';
 import { useCycleStore } from '@/store/cycle-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useSettingsStore } from '@/store/settings-store';
-import { getDayInfo, daysBetween, hexToRgba, getPredictionHint, toDateStr } from '@/lib/cycle-utils';
+import { getDayInfo, daysBetween, hexToRgba, getPredictionHint, getPredictionConfidence, computeStreakDays, toDateStr } from '@/lib/cycle-utils';
 import { redirectToLogin } from '@/lib/redirect-to-login';
 import { listPendingReminders, markReminderRead, type PeriodReminder } from '@/api/reminders';
+import { QuickRecordChips } from '@/components/QuickRecordChips';
+import { CycleReviewCard } from '@/components/CycleReviewCard';
+import { useSymptomStore } from '@/store/symptom-store';
 import { IS_DEV } from '@/presets/env';
 import { useTheme } from '@/store/theme-store';
 
@@ -42,17 +45,24 @@ export default function IndexPage() {
     loaded,
     error: cycleError,
     fetch: fetchCycles,
+    clearSampleData: clearSampleCycles,
     getAverageCycleLength,
     predictNextPeriod,
     getOvulationDate,
   } = useCycleStore();
   const { data: settings, error: settingsError, fetch: fetchSettings } = useSettingsStore();
+  const {
+    items: symptoms,
+    fetchRecent: fetchRecentSymptoms,
+    clearSampleData: clearSampleSymptoms,
+  } = useSymptomStore();
 
   useEffect(() => {
     if (authLoaded && !user) {
       if (IS_DEV) {
         fetchCycles();
         fetchSettings();
+        fetchRecentSymptoms(90);
         return;
       }
       redirectToLogin('/pages/index/index');
@@ -61,6 +71,7 @@ export default function IndexPage() {
     if (user) {
       fetchCycles();
       fetchSettings();
+      fetchRecentSymptoms(90);
     }
   }, [authLoaded, user]);
 
@@ -133,6 +144,45 @@ export default function IndexPage() {
   const hasSampleData = cycles.some((c) => c.is_sample);
 
   const predictionHint = getPredictionHint(cycles, !!prediction);
+  /* 置信度量化：定性提示优先（波动大/样本少），常态显示「预测误差约 ±X 天」 */
+  const confidence = getPredictionConfidence(cycles);
+  const statusHint = predictionHint.show ? predictionHint.text : confidence?.note;
+
+  const todayStr = toDateStr(new Date());
+  const streakDays = computeStreakDays(
+    symptoms.filter((s) => !s.is_sample).map((s) => s.record_date),
+    todayStr,
+  );
+  const todaySymptom = symptoms.find((s) => s.record_date === todayStr);
+
+  /* 周期回顾：最近一次已结束的经期，结束后 7 天内展示；按周期开始日存 Storage，每周期只出现一次 */
+  const reviewCycle = useMemo(() => {
+    const done = [...cycles]
+      .filter((c) => c.end_date)
+      .sort((a, b) => (a.end_date! < b.end_date! ? 1 : -1));
+    const last = done[0];
+    if (!last || !last.end_date) return null;
+    const sinceEnd = daysBetween(last.end_date, todayStr);
+    return sinceEnd >= 0 && sinceEnd <= 7 ? last : null;
+  }, [cycles, todayStr]);
+  const [reviewHidden, setReviewHidden] = useState(false);
+  const reviewDismissedBefore = reviewCycle
+    ? Taro.getStorageSync('cycle_review_dismissed') === reviewCycle.start_date
+    : false;
+
+  /* 示例态转化出口：清除示例后直达记录页，把「看示例」的用户推向真实记录 */
+  const startRealRecord = async () => {
+    try {
+      Taro.showLoading({ title: '整理中...', mask: true });
+      await Promise.all([clearSampleCycles(), clearSampleSymptoms()]);
+      Taro.hideLoading();
+      console.log('[index] 示例数据已清除，引导进入真实记录');
+      Taro.switchTab({ url: '/pages/record/index' });
+    } catch (e) {
+      Taro.hideLoading();
+      Taro.showToast({ title: e instanceof Error ? e.message : '操作失败，请重试', icon: 'none' });
+    }
+  };
 
   // 经期提醒横幅：开关开启 + 预测临近（0-3 天）+ 非经期进行中 + 当日未手动关闭
   const daysUntil = prediction?.daysUntil ?? null;
@@ -187,8 +237,33 @@ export default function IndexPage() {
           cycleDay={cycleDay}
           avgCycleLength={avgCycleLength}
           ovulationLabel={formatMonthDay(ovulationDate)}
-          hintText={predictionHint.show ? predictionHint.text : undefined}
+          hintText={statusHint}
         />
+
+        {/* 今日快捷记录：打开即记、记完即走；连续天数可视化激励 */}
+        <View className="card-soft px-4 py-3">
+          <View className="flex items-center justify-between mb-1">
+            <Text className="text-sm font-bold" style={{ color: COLOR.foreground }}>
+              {todaySymptom ? '今天已记录 ✓' : '今天感觉怎么样？'}
+            </Text>
+            {streakDays > 1 && (
+              <View className="flex items-center gap-1">
+                <View
+                  className="i-lucide-flame"
+                  style={{ width: '13px', height: '13px', color: '#E8A45C' }}
+                />
+                <Text className="text-xs font-bold" style={{ color: '#D9925E' }}>
+                  连续 {streakDays} 天
+                </Text>
+              </View>
+            )}
+          </View>
+          <QuickRecordChips
+            date={todayStr}
+            activeFlow={todaySymptom?.flow_level ?? null}
+            activeMood={todaySymptom?.mood ?? null}
+          />
+        </View>
 
         {/* 加载失败横幅：可重试，不再静默 */}
         {loadError && (
@@ -264,7 +339,26 @@ export default function IndexPage() {
                 帮你快速了解记录、预测与健康分析；正式记录后以真实数据为准，可随时在「我的」页清除
               </Text>
             </View>
+            <View className="flex-shrink-0 btn-press" onClick={() => void startRealRecord()}>
+              <Text className="text-xs font-bold" style={{ color: COLOR.primary }}>
+                开始真实记录 →
+              </Text>
+            </View>
           </View>
+        )}
+
+        {/* 周期回顾报告：经期结束后的叙事卡，每周期只出现一次 */}
+        {reviewCycle && !reviewHidden && !reviewDismissedBefore && (
+          <CycleReviewCard
+            cycle={reviewCycle}
+            symptoms={symptoms}
+            avgCycleLength={avgCycleLength}
+            closedLength={(() => {
+              const next = cycles.find((c) => c.start_date > reviewCycle.start_date);
+              return next ? daysBetween(reviewCycle.start_date, next.start_date) : null;
+            })()}
+            onDismissed={() => setReviewHidden(true)}
+          />
         )}
 
         {/* 日历 */}

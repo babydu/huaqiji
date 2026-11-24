@@ -12,18 +12,19 @@
 - **Store 层**：`auth-store`（认证）、`cycle-store`/`symptom-store`/`settings-store`（均含 `error: string | null`，fetch 失败不再静默）、`theme-store`（主题切换+本地持久化）
 - **API 层**：`api/cycles.ts`、`api/symptoms.ts`、`api/settings.ts`、`api/profile.ts`（含 `isAdminProfile`）、`api/articles.ts`（列表/详情/CRUD/AI 草稿）、`api/reminders.ts`（提醒队列读取/标记已读）；listCycles/listRecentSymptoms 带 24 个月/指定天数时间窗口
 - **AI 草稿双路径**：`generateArticleDraft` 先调云函数 `article-draft-gen`（携带 access_token，真 AI）；`DraftFunctionError` 状态码 400/401/403（业务/权限）直接抛出，404/405/0（未部署/网络）自动降级 `buildLocalDraft` 本地模板草稿，`draft.source` 标注 `ai | local`，管理页 toast 与卡片说明如实区分
-- **组件层**：`Calendar`（月历+六项图例）、`CycleStatusCard`（渐变+`hintText` 预测提示透传）、`SymptomForm`（空保存拦截）、`ProgressRing`、`CycleTrendLine`（纯 View/CSS 折线，640×240 画布+`Taro.pxTransform` 内联几何，健康分析页复用它渲染体温曲线）；图表类组件可被任意数值序列复用
-- **cycle-utils**：getDayInfo 阶段判定（经期区间为单一事实源）+ `predictNextPeriodStart` 预测单一事实源 + `getPredictionHint`（仅 1 条记录/近两周期差>7 时输出「预测仅供参考」文案）
-- **知识科普**：articles 表（content JSONB 章节数组）+ 公开读 RLS；`pages/knowledge` 云端列表+分类胶囊+按当前周期阶段推荐条；`pages/knowledge-detail` 章节渲染+错误/不存在态；`parseArticleSections` 容错解析 JSONB
+- **组件层**：`Calendar`（月历+六项图例）、`CycleStatusCard`（渐变+`hintText` 预测提示透传）、`SymptomForm`（空保存拦截）、`QuickRecordChips`（一键快捷记录：经量/情绪 chip 点一下即 upsert 当日记录、再点取消，busy 锁防重复；首页与记录页共用）、`CycleReviewCard`（周期回顾叙事卡：经期结束后 7 天内首页出现，周期长度 vs 平均、记录天数、情绪 Top，按周期开始日存 Storage `cycle_review_dismissed` 每周期只出现一次）、`ProgressRing`、`CycleTrendLine`（纯 View/CSS 折线，640×240 画布+`Taro.pxTransform` 内联几何，健康分析页复用它渲染体温曲线）；图表类组件可被任意数值序列复用
+- **cycle-utils**：getDayInfo 阶段判定（经期区间为单一事实源）+ `predictNextPeriodStart` 预测单一事实源 + `getPredictionHint`（仅 1 条记录/近两周期差>7 时输出「预测仅供参考」文案）+ `getPredictionConfidence`（20-45 窗口间隔 stdDev，≥3 样本输出「预测误差约 ±X 天」，定性提示优先、常态兜底）+ `computeStreakDays`（按记录日期去重、今天或昨天起向前连续计数，示例行不计入）
+- **知识科普**：articles 表（content JSONB 章节数组）+ 公开读 RLS；`pages/knowledge` 云端列表+分类胶囊+按当前周期阶段推荐条（同分类 sort+发布时间最新优先、相邻阶段兜底链、按天取模轮换当日固定）；`pages/knowledge-detail` 章节渲染+错误/不存在态；`parseArticleSections` 容错解析 JSONB
 - **管理后台**：`pages/article-admin`（发布/编辑/下架/删除/定时发布 Picker/AI 生成草稿回填）+ 页面级守卫（roleState：未登录→登录按钮、非 admin→「无权限」空态，拼 URL 也看不到管理界面）；`profile.role === 'admin'` 时才在「我的」页注入入口；`settings` 页提醒开关接 `requestSubscribeMessage`（weapp 门控，模板 ID 空时 modal 降级），未登录显示「去登录」按钮；首页按 `remind_enabled && 预测 0-3 天 && 非经期 && 未关闭` 显示可关闭提醒横幅（当日关闭状态存 Storage），确认云端提醒后当日联动收起本地横幅
 - **管理员与权限**：role 唯一来源 `profiles.role`（CHECK user/admin），提权只能走服务端 SQL（`UPDATE profiles SET role='admin' WHERE id='...'`）；三道防线：①数据库列级 GRANT（迁移 tighten_profiles_update_grants：REVOKE UPDATE 后 GRANT UPDATE(nickname, avatar_url)，anon/authenticated 无法自改 role）②`api/profile.ts` updateProfile 白名单只透传昵称/头像 ③article-admin 页面守卫；`is_admin_user()` SECURITY DEFINER 决定 articles 写操作 RLS；示例行转真实补齐到 cycles：updateCycle 保存时强制 `is_sample: false`（与 daily_symptoms 同口径，防「清除示例」误删用户补录的周期）
 - **云函数（functions/，部署即生效）**：`period-reminder`（每日检查提醒候选+微信订阅消息，凭据未配置时降级为纯统计）、`article-draft-gen`（校验登录+admin 角色后调平台 AI 生成文章草稿 JSON）。源码就绪，当前云函数额度受限未部署——AI 草稿走本地降级、订阅消息推送待部署后补上
 - **定时任务**（单一每小时 SQL 任务，依次两条 SELECT）：① `publish_scheduled_articles()` 把到点的 `publish_at` 文章自动上线；② `queue_period_reminders()` 每日提醒入队（函数内部幂等，同日同预测只写一条）
-- **经期提醒队列**：`period_reminders` 表（UNIQUE(user_id, remind_date, predicted_start) 幂等）+ RLS（SELECT/UPDATE 限 `user_id = auth.uid()`）+ 部分索引 (user_id, remind_date) WHERE is_read=false；`queue_period_reminders()` SECURITY DEFINER（REVOKE PUBLIC + GRANT EXECUTE 给 `<database>_authenticator`），预测口径与前端同构：相邻 start_date 差值取 20-45 天窗口平均 → 从最近周期按平均步进滚动到未来 → 0-3 天且 end_date 非空（不在经期中）才入队；首页登录后拉当日未读提醒 `Taro.showModal` 弹窗，确认后 `markReminderRead`，读取失败静默（本地预测横幅兜底）
+- **经期提醒队列**：`period_reminders` 表（UNIQUE(user_id, remind_date, predicted_start) 幂等）+ RLS（SELECT/UPDATE 限 `user_id = auth.uid()`）+ 部分索引 (user_id, remind_date) WHERE is_read=false；`queue_period_reminders()` SECURITY DEFINER（REVOKE PUBLIC + GRANT EXECUTE 给 `<database>_authenticator`），预测口径与前端同构：相邻 start_date 差值取 20-45 天窗口平均 → 从最近周期按平均步进滚动到未来 → 0-3 天且 end_date 非空（不在经期中）入队经期提醒，恰 6 天入队一条黄体期 PMS 提醒（UNIQUE 天然保证每预测周期只发一次）；近 60 天有 moderate/severe 痛经时「当天/days=3/PMS」文案追加「提前备好止痛和热敷」（迁移 20261124_queue_pms_reminders）；首页登录后拉当日未读提醒 `Taro.showModal` 弹窗，确认后 `markReminderRead`，读取失败静默（本地预测横幅兜底）
 - **分享**：首页/健康分析/知识列表/知识详情均接 `Taro.useShareAppMessage`（hook 页面顶层无条件调用）+ 页面 config `enableShareAppMessage: true`
 - **文件上传**：`lib/upload.ts`；头像走 `avatars` 公开桶
 - **多主题**：五套主题，色值中心 `src/app.css` + `src/lib/themes.ts`；阶段语义色跨主题恒定
-- **示例数据机制**：cycles/daily_symptoms 以 `is_sample` 标记，`sample-bootstrap` 登录后自动载入一次（`user_settings.sample_seeded` 防重复）；示例行被用户补录时转真实（`is_sample: false`）
+- **示例数据机制**：cycles/daily_symptoms 以 `is_sample` 标记，`sample-bootstrap` 登录后自动载入一次（`user_settings.sample_seeded` 防重复）；示例行被用户补录时转真实（`is_sample: false`）；首页示例横幅带「开始真实记录 →」转化出口（清 cycles+symptoms 示例后直达记录页）
+- **留存与激励（2026-11-24 P0/P1 迭代）**：首页状态卡下方「今日快捷记录卡」（未记录→一键 chips 直达、已记录→回显点亮 + 连续 N 天火焰徽标）；「我的」页连续记录改为真实 streak 口径；预测置信度经 `hintText` 透传状态卡
 
 ## What Didn't Work
 
@@ -60,4 +61,5 @@
 - **Supabase 默认对 anon/authenticated GRANT 全表权限，RLS 策略只限「行」不限「列」** → 防普通用户自改敏感列（如 profiles.role）必须列级收窄：`REVOKE UPDATE ON TABLE ... FROM anon, authenticated; GRANT UPDATE (白名单列) ...`；API 层字段白名单只是第二道防线，数据库权限才是硬约束
 - `meoo-cli cloud query --sql` 多语句只返回最后一条 SELECT 的结果 → 需要多份数据时分开单语句查询
 - store 的 loaded 只在 fetch 成功才置 true → 页面「加载中」判断要带 error 短路（`!loaded && !error`），否则失败后永远卡加载态
-- **产品复盘发现（2026-11-24，待修复）**：「我的」页 streakDays 口径错误——实为相邻周期开始日配对数（记 5 个周期显示 4），被标成「连续记录」；正确口径应按 daily_symptoms 连续记录日数计算（迭代清单见 outputs/花期记产品复盘与迭代清单.md，P0 首位）；知识推荐条 `articles.find(按分类)` 取列表第一篇、无排序无兜底，分类为空时推荐条静默消失
+- **产品复盘修复（2026-11-24 已完成）**：「我的」页 streakDays 旧口径（相邻周期开始日配对数）已替换为 `computeStreakDays` 按 daily_symptoms 连续天数（示例行剔除）；知识推荐条 articles.find 第一篇的缺陷已改为最新优先+相邻兜底+每日轮换；P0×5 + P1×3 全部落地，状态标记见 outputs/花期记产品复盘与迭代清单.md
+- 快捷记录 chips 直接调 `symptomStore.save(date, {flow_level|mood})` 局部 upsert——DailySymptomInsert 的 flow_level/mood 是宽松 string 枚举，无需断言；回顾卡症状入参用结构化 `DailySymptomLike`（record_date+mood）即可复用 DailySymptom[]

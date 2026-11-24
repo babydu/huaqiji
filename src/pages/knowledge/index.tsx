@@ -53,9 +53,29 @@ export default function KnowledgePage() {
   }, [cycles]);
 
   const recConf = phase ? PHASE_RECOMMEND[phase] : undefined;
-  const recArticle = recConf
-    ? articles.find((a) => a.category === recConf.category)
-    : undefined;
+
+  /* 推荐条：同分类按 sort+发布时间取最新；分类为空回退相邻阶段；按天轮换（当日固定） */
+  const recArticle = useMemo(() => {
+    if (!recConf) return undefined;
+    const chain: string[] = [recConf.category];
+    if (phase === 'follicular' || phase === 'ovulation') chain.push('经期保健');
+    if (phase === 'luteal') chain.push('情绪管理', '饮食健康');
+    if (phase === 'period') chain.push('饮食健康');
+    const byNew = [...articles].sort(
+      (a, b) =>
+        a.sort - b.sort ||
+        String(b.published_at ?? b.created_at ?? '').localeCompare(
+          String(a.published_at ?? a.created_at ?? ''),
+        ),
+    );
+    const dayIdx = Math.floor(Date.now() / 86400000);
+    for (const cat of chain) {
+      const pool = byNew.filter((a) => a.category === cat);
+      if (pool.length === 0) continue;
+      return pool[dayIdx % pool.length];
+    }
+    return undefined;
+  }, [recConf, articles, phase]);
 
   const CATEGORY_STYLE: Record<string, { bg: string; color: string }> = {
     经期保健: { bg: COLOR.primarySoft, color: COLOR.primary },

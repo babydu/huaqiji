@@ -9,6 +9,7 @@ import { redirectToLogin } from '@/lib/redirect-to-login';
 import { IS_DEV } from '@/presets/env';
 import { getDayInfo, getPhaseStyle, hexToRgba, daysBetween, toDateStr } from '@/lib/cycle-utils';
 import { useTheme } from '@/store/theme-store';
+import { QuickRecordChips } from '@/components/QuickRecordChips';
 import type { DailySymptom } from '@/api/symptoms';
 
 export default function RecordPage() {
@@ -285,6 +286,13 @@ export default function RecordPage() {
                 </Text>
               )}
 
+              {/* 一键快捷记录：点一下即落库，细节进详情页再补 */}
+              <QuickRecordChips
+                date={todayStr}
+                activeFlow={todaySymptom?.flow_level ?? null}
+                activeMood={todaySymptom?.mood ?? null}
+              />
+
               <View className="flex gap-3">
                 <View
                   className="flex-1 py-3 rounded-2xl flex items-center justify-center btn-press"
@@ -315,6 +323,13 @@ export default function RecordPage() {
               </Text>
 
               {todayChips.length > 0 && chipsNode}
+
+              {/* 一键快捷记录（非经期只记情绪/状态，不动经期标记） */}
+              <QuickRecordChips
+                date={todayStr}
+                activeFlow={todaySymptom?.flow_level ?? null}
+                activeMood={todaySymptom?.mood ?? null}
+              />
 
               <View
                 className="w-full py-3 rounded-2xl flex items-center justify-center gap-1 btn-press"
