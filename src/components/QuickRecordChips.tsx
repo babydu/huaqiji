@@ -43,11 +43,21 @@ export function QuickRecordChips({ date, activeFlow, activeMood }: QuickRecordCh
     saveInFlight = true;
     setBusyKey(key);
     try {
-      await useSymptomStore.getState().save(date, input);
-      console.log('[QuickRecordChips] 快捷记录已保存', { date, ...input });
+      // Toggle 逻辑：再点同一项为取消（flow_level 传 'none'，mood 传 null）
+      const isToggle =
+        (input.flow_level && activeFlow === input.flow_level) ||
+        (input.mood && activeMood === input.mood);
+      const actualInput = isToggle
+        ? input.flow_level
+          ? { flow_level: 'none' }
+          : { mood: null }
+        : input;
+      await useSymptomStore.getState().save(date, actualInput);
+      console.log('[QuickRecordChips] 快捷记录已保存', { date, ...actualInput, isToggle });
     } catch (e) {
       Taro.showToast({ title: e instanceof Error ? e.message : '保存失败，请重试', icon: 'none' });
     } finally {
+      // 依赖 finally 释放锁，即使 save 抛出异常被 catch 吞掉也能正确解锁
       saveInFlight = false;
       setBusyKey(null);
     }

@@ -68,7 +68,8 @@ export default function KnowledgePage() {
           String(a.published_at ?? a.created_at ?? ''),
         ),
     );
-    const dayIdx = Math.floor(Date.now() / 86400000);
+    // 使用本地时区日期，避免东八区用户在早上 8 点看到文章轮换
+    const dayIdx = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
     for (const cat of chain) {
       const pool = byNew.filter((a) => a.category === cat);
       if (pool.length === 0) continue;

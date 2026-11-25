@@ -1,0 +1,12 @@
+[
+  {
+    "id": "s8",
+    "status": "completed",
+    "content": "验证：validate+dev+SQL 试跑断言 + 档案与清单同步 + 总结",
+    "priority": "high",
+    "skills": [
+      "meoo-cloud",
+      "taro-project"
+    ]
+  }
+]

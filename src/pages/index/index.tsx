@@ -153,7 +153,8 @@ export default function IndexPage() {
     symptoms.filter((s) => !s.is_sample).map((s) => s.record_date),
     todayStr,
   );
-  const todaySymptom = symptoms.find((s) => s.record_date === todayStr);
+  // 过滤示例数据，避免示例态下显示"今天已记录 ✓"与"当前展示示例数据"横幅矛盾
+  const todaySymptom = symptoms.find((s) => s.record_date === todayStr && !s.is_sample);
 
   /* 周期回顾：最近一次已结束的经期，结束后 7 天内展示；按周期开始日存 Storage，每周期只出现一次 */
   const reviewCycle = useMemo(() => {
@@ -173,6 +174,13 @@ export default function IndexPage() {
   /* 示例态转化出口：清除示例后直达记录页，把「看示例」的用户推向真实记录 */
   const startRealRecord = async () => {
     try {
+      const { confirm } = await Taro.showModal({
+        title: '开始真实记录',
+        content: '将清除当前示例数据，开始记录你的真实周期。如需恢复示例，可在「我的」页重新载入。',
+        confirmText: '开始',
+        cancelText: '取消',
+      });
+      if (!confirm) return;
       Taro.showLoading({ title: '整理中...', mask: true });
       await Promise.all([clearSampleCycles(), clearSampleSymptoms()]);
       Taro.hideLoading();
@@ -354,8 +362,10 @@ export default function IndexPage() {
             symptoms={symptoms}
             avgCycleLength={avgCycleLength}
             closedLength={(() => {
+              // 取下一周期的 start_date 作为本周期结束点，无则取今天
               const next = cycles.find((c) => c.start_date > reviewCycle.start_date);
-              return next ? daysBetween(reviewCycle.start_date, next.start_date) : null;
+              const end = next ? next.start_date : todayStr;
+              return daysBetween(reviewCycle.start_date, end);
             })()}
             onDismissed={() => setReviewHidden(true)}
           />

@@ -34,6 +34,7 @@ const MOOD_LABEL: Record<string, string> = {
 export function CycleReviewCard({ cycle, symptoms, avgCycleLength, closedLength, onDismissed }: CycleReviewCardProps) {
   const { COLOR, GRADIENT_BUTTON, SHADOW_SOFT } = useTheme();
 
+  // 症状范围取「本次经期开始到下次经期开始（或今天）」，与「周期回顾」语义对齐
   const rangeEnd = cycle.end_date || addDays(cycle.start_date, 4);
   const inRange = symptoms.filter((s) => s.record_date >= cycle.start_date && s.record_date <= rangeEnd);
   const recordedDays = inRange.length;
@@ -56,12 +57,11 @@ export function CycleReviewCard({ cycle, symptoms, avgCycleLength, closedLength,
       : null;
 
   const lines: string[] = [];
+  // 调用方已过滤 end_date 为空的周期，periodDays 必然非 null
   lines.push(
-    periodDays
-      ? closedLength !== null
-        ? `这个周期共 ${closedLength} 天，经期 ${periodDays} 天，${lengthCompare ?? '继续记录看看趋势'}`
-        : `经期 ${periodDays} 天结束了，周期还在进行中，继续记录看完整趋势`
-      : '经期还在进行中',
+    closedLength !== null
+      ? `这个周期共 ${closedLength} 天，经期 ${periodDays} 天，${lengthCompare ?? '继续记录看看趋势'}`
+      : `经期 ${periodDays} 天结束了，周期还在进行中，继续记录看完整趋势`,
   );
   if (recordedDays > 0) {
     lines.push(`你记录了 ${recordedDays} 天的小信号${topMood ? `，${MOOD_LABEL[topMood[0]] ?? '情绪'}出现得最多` : ''}`);
